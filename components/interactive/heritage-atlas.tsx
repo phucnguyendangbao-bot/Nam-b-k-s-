@@ -33,7 +33,8 @@ function hasWebGL() {
 }
 const noSubscribe = () => () => {};
 const coordLabel = { reviewed: 'Tọa độ đã đối chiếu', osm: 'Tọa độ OpenStreetMap, chưa đối chiếu tại chỗ', proposed: 'Tọa độ đề xuất theo tài liệu biên tập, chưa đối chiếu bản đồ hoặc thực địa' } as const;
-const pinHtml = (p: HeritagePlace, n: number) => `<span class="ap-pin theme-${p.theme} coord-${p.coord}"><b>${n}</b><span>${escapeHtml(p.name)}</span></span>`;
+const shortName = (name: string) => name.split(/[:–—]/)[0].trim();
+const pinHtml = (p: HeritagePlace, n: number) => `<span class="ap-pin theme-${p.theme} coord-${p.coord}${p.image ? ' has-photo' : ''}"><b>${n}</b><span>${p.image ? `<img src="${escapeHtml(p.image.src)}" alt="" loading="lazy" decoding="async" width="160" height="100">` : ''}<em>${escapeHtml(shortName(p.name))}</em></span></span>`;
 
 /** Bản đồ 2D bằng Leaflet: không cần WebGL, dùng làm mặc định và phương án dự phòng. */
 async function mount2D(el: HTMLDivElement, places: HeritagePlace[], tours: PlaceTour[], onPick: (id: string) => void): Promise<Engine> {
@@ -247,6 +248,7 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
   const [festOnly, setFestOnly] = useState(Boolean(initial.festivals));
   const [slow, setSlow] = useState(false);
   const panelRef = useRef<HTMLElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
   const [routes, setRoutes] = useState(true);
   const [picked, setPicked] = useState<string | null>(places.some(p => p.id === initialId) ? initialId! : null);
 
@@ -362,11 +364,29 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
     setState('loading');
     setMode('street');
   }), [mode]);
+  const reel = visible.filter(p => p.image);
   const hasTraced = tours.some(t => t.legs.some(l => l.traced));
   const count = (t: PlaceTheme | 'all') => places.filter(p => (t === 'all' || p.theme === t) && (!tour || p.tours.some(x => x.slug === tour))).length;
 
   return (
     <div className={`atlas ${compact ? 'is-compact' : ''}`} data-mode={mode}>
+      {!compact && reel.length > 2 && (
+        <section className="atlas-reel" aria-label="Các điểm qua ảnh">
+          <ol>
+            {reel.map(p => (
+              <li key={p.id}>
+                <button type="button" onClick={() => { pick(p.id); bodyRef.current?.scrollIntoView({ behavior: reduceMotion() ? 'auto' : 'smooth', block: 'start' }); }} aria-pressed={current?.id === p.id}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={p.image!.src} alt="" loading="lazy" decoding="async" width={320} height={220} />
+                  <b>{places.indexOf(p) + 1}</b>
+                  <span><strong>{shortName(p.name)}</strong><small>{placeThemes[p.theme]}</small></span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <details className="atlas-reel-credit"><summary>Bấm một ảnh để mở điểm ấy trên bản đồ · Ghi công ảnh</summary><p>{reel.map(p => `${shortName(p.name)}: ${p.image!.credit}`).join('; ')}.</p></details>
+        </section>
+      )}
       <div className="atlas-bar">
         <div className="atlas-filters" role="group" aria-label="Lọc theo nhóm địa điểm">
           <button type="button" className="nb-chip" aria-pressed={theme === 'all'} onClick={() => setTheme('all')}>Tất cả <small>{count('all')}</small></button>
@@ -397,7 +417,7 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
       </div>
       {(notice || webgl === false) && <p className="atlas-notice" role="status">{notice || 'Thiết bị này chưa hỗ trợ WebGL nên chỉ hiện bản đồ 2D. Mọi thông tin địa điểm vẫn đầy đủ.'}</p>}
 
-      <div className="atlas-body">
+      <div className="atlas-body" ref={bodyRef}>
         <div className="atlas-stage">
           <div className="atlas-map" ref={mapEl} role="region" aria-label={`Bản đồ ${modeLabel[mode]} các điểm di sản. Dùng danh sách bên cạnh để chọn bằng bàn phím.`} />
           {state === 'loading' && <div className="atlas-note" aria-hidden="true"><span className="nb-loading"><span /><span /><span /><b>Đang tải bản đồ…</b></span></div>}
@@ -428,7 +448,11 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
                   <li key={p.id}>
                     <button type="button" onClick={() => pick(p.id)}>
                       <b className={`ap-num theme-${p.theme} coord-${p.coord}`}>{places.indexOf(p) + 1}</b>
-                      <span><strong>{p.name}{hasComing(p) && <span className="ap-fest">Lễ {p.festivals!.find(f => f.time !== 'past')!.range}</span>}</strong><small>{p.kicker}</small></span>
+                      <span><strong>{shortName(p.name)}{hasComing(p) && <span className="ap-fest">Lễ {p.festivals!.find(f => f.time !== 'past')!.range}</span>}</strong><small>{p.kicker}</small></span>
+                      <span className={`ap-thumb${p.image ? '' : ' is-empty'}`} aria-hidden="true">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        {p.image ? <img src={p.image.src} alt="" loading="lazy" decoding="async" width={128} height={96} /> : <svg width="20" height="20" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0C18.5 15.4 12 21 12 21Z" fill="none" stroke="currentColor" strokeWidth="1.6" /><circle cx="12" cy="10" r="2.3" fill="currentColor" /></svg>}
+                      </span>
                     </button>
                   </li>
                 ))}

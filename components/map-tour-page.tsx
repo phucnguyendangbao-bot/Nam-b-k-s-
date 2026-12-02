@@ -74,7 +74,11 @@ export function MapTourPage({ tour, readingTours }: { tour: MapTour; readingTour
             <p className="tp-about-kicker">Các chặng</p>
             <ol className="tp-about-stops">
               {tour.stops.map((s, i) => (
-                <li key={s.id}>
+                <li key={s.id} className={s.image ? 'has-photo' : undefined}>
+                  {s.image && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img className="tp-about-thumb" src={s.image.src} alt="" loading="lazy" decoding="async" width={112} height={84} />
+                  )}
                   <a href={`#chang-${i + 1}`}><b>{i + 1}</b> {s.name}</a>
                   <span>{s.kicker}</span>
                   {s.dossier && <a className="tp-about-dossier" href={`/ho-so/${s.dossier.slug}`}>Hồ sơ</a>}

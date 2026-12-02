@@ -77,6 +77,14 @@ export function JourneyReader({ slug, title, description, closing, epigraph, sto
         <p className="journey-eyebrow">Điểm dừng {String(active + 1).padStart(2, '0')}</p><h2>{stop.title}</h2>
         {stop.arrival && <JourneyWords text={stop.arrival} epigraph={active === 0 ? epigraph : undefined} allusion={stop.allusion} />}
         {active === 0 && epigraph && stop.arrival && <p className="jr-arrival-prose">{stop.arrival}</p>}
+        <figure className={`jr-photo${stop.photo.context ? ' is-context' : ''}`}>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={stop.photo.src} alt={stop.photo.alt} loading="lazy" decoding="async" />
+          <figcaption>
+            <span className="jr-photo-kind">{stop.photo.context ? 'Ảnh bối cảnh' : 'Ảnh tư liệu'}</span>
+            {stop.photo.context ? 'Ảnh của chương, không chụp tại điểm này. ' : ''}{stop.photo.href ? <a href={stop.photo.href} target="_blank" rel="noreferrer">{stop.photo.credit}</a> : stop.photo.credit}
+          </figcaption>
+        </figure>
         <p className="jr-summary">{stop.summary}</p>
         <details className="jr-scope"><summary>Phạm vi tư liệu của hồ sơ</summary><p>{stop.scope}</p></details>
         {/* Mục đầu mở sẵn, các mục sau gấp lại thành một dòng tiêu đề để chặng đọc gọn. */}

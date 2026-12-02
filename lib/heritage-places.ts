@@ -2,6 +2,7 @@ import { categories } from './catalog';
 import { legCoords, mapTours, type MapTour } from './map-tours';
 import type { Row } from './static-data';
 import type { ReleaseLocation } from './release-model';
+import { placePhotos } from './place-photos';
 
 /**
  * Điểm di sản trên bản đồ: gom điểm dừng của tour bản đồ và hồ sơ đã đối chiếu tọa độ.
@@ -43,6 +44,10 @@ export type HeritagePlace = {
 export type PlaceFestival = { id: string; name: string; edition: string; range: string; lunar: string; time: 'upcoming' | 'ongoing' | 'past'; status: string };
 export type PlaceTour = { slug: string; title: string; draft: boolean; stopIds: string[]; legs: { coords: [number, number][]; traced: boolean }[] };
 
+const dossierPhoto = (d: Row): HeritagePlace['image'] => d.image_url
+  ? { src: String(d.image_url), credit: [d.image_author, d.image_license].filter(Boolean).join(' · ') }
+  : placePhotos[String(d.slug)] && { src: placePhotos[String(d.slug)].src, credit: placePhotos[String(d.slug)].credit, href: placePhotos[String(d.slug)].href };
+
 export function heritagePlaces(dossiers: Row[] = []): { places: HeritagePlace[]; tours: PlaceTour[] } {
   const bySlug = new Map(dossiers.map(d => [String(d.slug), d]));
   const places = new Map<string, HeritagePlace>();
@@ -67,7 +72,7 @@ export function heritagePlaces(dossiers: Row[] = []): { places: HeritagePlace[];
     const location = d.map_location as ReleaseLocation | null;
     if (!location || [...places.values()].some(place => place.dossier?.slug === d.slug)) continue;
     places.set(location.id, { id: location.id, name: String(d.title), kicker: String(d.historical_area),
-      lat: location.lat, lng: location.lng, theme: location.theme, coord: 'proposed',
+      lat: location.lat, lng: location.lng, theme: location.theme, coord: 'proposed', image: dossierPhoto(d),
       dossier: { slug: String(d.slug), title: String(d.title) }, tours: [] });
   }
   for (const d of dossiers) {
@@ -77,7 +82,7 @@ export function heritagePlaces(dossiers: Row[] = []): { places: HeritagePlace[];
     places.set(`ho-so-${d.id}`, {
       id: `ho-so-${d.id}`, name: String(d.title), kicker: cat?.name ?? String(d.historical_area ?? ''),
       lat: Number(d.latitude), lng: Number(d.longitude), theme: d.topic === 'architecture' ? 'house' : 'other', coord: 'reviewed',
-      image: d.image_url ? { src: String(d.image_url), credit: `${d.image_author}, ${d.image_license}` } : undefined,
+      image: dossierPhoto(d),
       dossier: { slug: String(d.slug), title: String(d.title) }, tours: [],
     });
   }
