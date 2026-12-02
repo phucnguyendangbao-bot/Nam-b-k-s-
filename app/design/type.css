@@ -1,27 +1,27 @@
 /* ==========================================================================
    Hệ chữ thống nhất (15/11/2026). Nạp sau cùng, là luật cuối cho kiểu chữ.
-   Ba họ chữ, ba vai — không thêm họ thứ tư, không đặt font-family riêng ở chỗ khác:
-     1. Charm (--f-script)       tiêu đề trang (h1) và tiêu đề mục lớn (h2 trong nội dung chính)
-     2. Newsreader (--f-display) tiêu đề nhỏ (h3, h4), tên thẻ, chữ đọc, trích dẫn
-     3. Be Vietnam Pro (--f-ui)  điều hướng, nút, nhãn, chú thích, số liệu, chân trang
+   Ba họ chữ, ba vai (đổi 02/12/2026: bỏ chữ viết tay Charm và chữ nghiêng mảnh vì khó đọc):
+     1. Playfair Display (--f-script, --f-display) mọi tiêu đề: h1, h2, h3, h4, tên thẻ
+     2. Literata (--f-read)        chữ đọc, lời dẫn, trích dẫn
+     3. Be Vietnam Pro (--f-ui)    điều hướng, nút, nhãn, chú thích, số liệu, chân trang
    Hai cỡ nhãn: nhãn mục (trên tiêu đề, 14px) và nhãn thẻ (trên tên thẻ, 12px). Không viết hoa, không giãn chữ.
    ========================================================================== */
 
-/* 1. Charm: h1 và h2 mục lớn trên mọi trang */
+/* 1. Playfair Display: h1 và h2 mục lớn trên mọi trang */
 main :is(h1, h2):not(.is-word, .sr-only, .kn-timeline h2, .dossier-rail h2, .nb-story-card h2, .nb-story-card :is(h1, h2), [class*='card'] h2),
 .ch-head h2, .intro-title {
-  font-family: var(--f-script); font-weight: 700; font-style: normal; letter-spacing: 0; line-height: 1.15;
+  font-family: var(--f-script); font-weight: 700; font-style: normal; letter-spacing: -0.01em; line-height: 1.16;
 }
 .hx h1 { line-height: 1.08; }
-.hx h1 span { font-family: var(--f-script); font-weight: 400; }
+.hx h1 span { font-family: var(--f-script); font-weight: 500; font-style: italic; }
 /* Cỡ: ba bậc, theo vai trò chứ không theo trang */
-main h1:not(.hx h1, .is-word) { font-size: clamp(2.25rem, 1.7rem + 2.4vw, 3.5rem); }
-main h2:not(.kn-timeline h2, .ch-head h2, .dossier-rail h2, .nb-story-card h2, [class*='card'] h2) { font-size: clamp(1.625rem, 1.3rem + 1.2vw, 2.25rem); line-height: 1.2; }
-.nx-section h2 { font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2rem); }
-/* Mục từ: chữ đứng một mình, giữ Newsreader cho dấu rõ */
-.dossier-title.is-word { font-family: var(--f-display); font-weight: 600; letter-spacing: -0.01em; }
+main h1:not(.hx h1, .is-word) { font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem); }
+main h2:not(.kn-timeline h2, .ch-head h2, .dossier-rail h2, .nb-story-card h2, [class*='card'] h2) { font-size: clamp(1.5rem, 1.2rem + 1.1vw, 2.05rem); line-height: 1.22; }
+.nx-section h2 { font-size: clamp(1.4rem, 1.15rem + 1vw, 1.85rem); }
+/* Mục từ: cùng họ, cùng cỡ, cùng màu mực như mọi tiêu đề hồ sơ */
+html body .dossier-title.is-word { font-family: var(--f-display); font-weight: 700; letter-spacing: -0.01em; color: var(--c-ink); font-size: clamp(2rem, 1.5rem + 2vw, 3.1rem); line-height: 1.16; }
 
-/* 2. Newsreader: h3, h4, tên thẻ */
+/* 2. Playfair Display (nét 600): h3, h4, tên thẻ */
 main :is(h3, h4), .kn-timeline h2, .nb-story-card :is(h2, h3), [class*='card'] :is(h2, h3), .fx-title, .bento-title {
   font-family: var(--f-display); font-weight: 600; font-style: normal; letter-spacing: 0; line-height: 1.3;
 }
@@ -44,6 +44,10 @@ html body :is(footer, .sf) :is(h2, h3) { font-family: var(--f-ui); font-size: va
 /* Chữ đọc: một cỡ, một khoảng dòng */
 :is(.nx-text, .article-body, .dossier-intro) { font-family: var(--f-read); }
 
-/* Tên chương trong mục lục là tên thẻ: Newsreader như mọi tên thẻ khác */
+/* Tên chương trong mục lục là tên thẻ: cùng họ với mọi tên thẻ khác */
 .toc-body strong, .ch-entry h3, .hx-q strong { font-family: var(--f-display); font-weight: 600; letter-spacing: 0; }
 .toc-body strong { font-size: var(--t-lg); }
+
+/* Lời dẫn đứng thẳng: chữ nghiêng chỉ còn cho trích dẫn, câu ca, câu thơ */
+html body :is(.dossier-intro, .tp-stop-kicker, .wx-example p) { font-style: normal; }
+:is(.nx-text, .article-body, .jr-article, .journey-words) { font-feature-settings: 'kern', 'liga'; }

@@ -241,7 +241,7 @@ h3 { font-family: var(--f-display); font-weight: 600; }
 .eyebrow, .ch-num, .sx-eyebrow, .hx-eyebrow, .button, .nb-chip, .epistemic-label, .nx-fold-btn, .ch-entry-kicker, .nb-story-kicker { font-family: var(--f-ui); }
 /* Chữ dẫn, tóm tắt: Newsreader nghiêng nhẹ cho giọng kể */
 .ch-lede, .sx-lede, .dossier-intro, .coll-intro, .page-title p { font-family: var(--f-read); }
-.dossier-intro { font-style: italic; }
+.dossier-intro { font-style: normal; }
 blockquote, .nx-panel blockquote { font-family: var(--f-read); font-style: italic; }
 
 /* Ảnh minh họa ngả màu cũ; rê chuột thì hiện màu thật */

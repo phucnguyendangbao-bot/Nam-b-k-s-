@@ -69,12 +69,12 @@
   /* Chữ */
   --f-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   /* Ba họ chữ, ba vai, không thêm:
-     Charm  — chỉ tiêu đề trang và tiêu đề mục lớn (h1, h2 của mục).
-     Newsreader — tiêu đề nhỏ (h3, h4), tên thẻ, chữ đọc, trích dẫn.
+     Playfair Display — tiêu đề trang, tiêu đề mục, tên thẻ (thay Charm 02/12/2026: chữ viết tay khó đọc).
+     Literata — chữ đọc, lời dẫn, trích dẫn (thay Newsreader: nét dày hơn, dễ đọc ở cỡ nhỏ).
      Be Vietnam Pro — điều hướng, nút, nhãn, chú thích, số liệu. */
-  --f-script: 'Charm', 'Newsreader', Georgia, serif;
-  --f-display: 'Newsreader', Georgia, 'Times New Roman', serif;
-  --f-read: 'Newsreader', Georgia, 'Times New Roman', serif;
+  --f-script: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --f-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --f-read: 'Literata', Georgia, 'Times New Roman', serif;
   --f-sys: var(--f-ui);
 
   /* Thang chữ co giãn (clamp), mobile-first */
