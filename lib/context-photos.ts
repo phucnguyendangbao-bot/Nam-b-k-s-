@@ -1,0 +1,41 @@
+import { coverImagesSync } from './static-data';
+import { categories } from './catalog';
+import { chapters, storyImages, type StoryImage } from './story';
+
+/**
+ * Ảnh bối cảnh cho hồ sơ chưa có ảnh đúng nội dung được cấp quyền.
+ * Chọn từ ảnh đã có giấy phép của cùng chương (ảnh chương + ảnh bìa các hồ sơ trong chương),
+ * nếu không thì của cùng chuyên mục; luôn được hiển thị kèm nhãn "Ảnh bối cảnh", không thay ảnh tư liệu.
+ */
+export type ContextPhoto = { url: string; alt: string; caption: string; author: string; license_name: string; source_url: string; position?: string; chapter?: { n: number; name: string } };
+
+const fromStory = (img: StoryImage): ContextPhoto => ({ url: img.url, alt: img.alt, caption: img.caption, author: img.author, license_name: img.license_name, source_url: img.source_url, position: img.position });
+const fromMedia = (m: Record<string, unknown>): ContextPhoto => ({ url: String(m.url), alt: String(m.caption ?? ''), caption: String(m.caption ?? ''), author: String(m.author ?? ''), license_name: String(m.license_name ?? ''), source_url: String(m.source_url ?? '') });
+
+const hash = (s: string) => { let h = 2166136261; for (const ch of s) h = Math.imul(h ^ ch.charCodeAt(0), 16777619); return h >>> 0; };
+const uniq = (list: ContextPhoto[]) => list.filter((p, i) => list.findIndex(q => q.url === p.url) === i);
+
+let byChapter: Map<number, ContextPhoto[]> | null = null;
+let byCollection: Map<string, ContextPhoto[]> | null = null;
+function pools() {
+  if (byChapter && byCollection) return { byChapter, byCollection };
+  const covers = coverImagesSync();
+  byChapter = new Map(chapters.map(ch => [ch.n, uniq([
+    fromStory(ch.image ?? storyImages.prologue),
+    ...covers.filter(m => ch.ids.includes(String(m.content_id))).map(fromMedia),
+  ])]));
+  byCollection = new Map(categories.map(cat => [cat.slug, uniq(covers.filter(m => (cat.types as readonly string[]).includes(String(m.category))).map(fromMedia))]));
+  return { byChapter, byCollection };
+}
+
+export function contextPhoto(id: string, category?: string | null): ContextPhoto {
+  const { byChapter, byCollection } = pools();
+  const ch = chapters.find(c => c.ids.includes(id));
+  const col = categories.find(c => (c.types as readonly string[]).includes(String(category ?? '')));
+  const pool = (ch && byChapter.get(ch.n)?.length ? byChapter.get(ch.n)! : col && byCollection.get(col.slug)?.length ? byCollection.get(col.slug)! : [fromStory(storyImages.prologue)]);
+  // Trong một chương, các hồ sơ chưa có ảnh lần lượt nhận ảnh khác nhau, để các thẻ cạnh nhau không lặp một ảnh.
+  const covered = new Set(coverImagesSync().map(m => String(m.content_id)));
+  const slot = ch ? ch.ids.filter(x => !covered.has(x)).indexOf(id) : -1;
+  const pick = pool[(slot >= 0 ? slot : hash(id)) % pool.length];
+  return { ...pick, chapter: ch ? { n: ch.n, name: ch.name } : undefined };
+}

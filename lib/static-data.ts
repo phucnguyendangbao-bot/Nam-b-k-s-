@@ -7,6 +7,8 @@ import { approvalFor, reviewedRelease } from './reviewed-release';
 import { canReleaseArticle, type ReleaseArticle } from './release-model';
 
 export const READ_ONLY_DEPLOYMENT = true;
+/** Ảnh bìa (ảnh đầu tiên) của từng hồ sơ đã công bố, đọc đồng bộ để chọn ảnh bối cảnh cho hồ sơ chưa có ảnh. */
+export function coverImagesSync(): Row[] { return coverImages; }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export type Row = Record<string, any>;
 
@@ -70,6 +72,10 @@ const articles: Row[] = approvedArticles.map(article => {
 });
 const articleById = new Map(articles.map(article => [article.id, article]));
 const media: Row[] = approvedArticles.flatMap(article => ((article.media ?? []) as Row[]).map(item => displayRow({ ...item, id: `${article.id}-${item.id}`, content_id: article.id, review_status: 'accepted' })));
+const coverImages: Row[] = approvedArticles.flatMap(article => {
+  const m = ((article.media ?? []) as Row[]).find(item => item.kind === 'image');
+  return m ? [{ ...m, content_id: article.id, category: article.category }] : [];
+});
 const dialects: Row[] = approvedArticles.filter(article => article.dialect).map(article => displayRow({ id: `dialect-${article.id}`, content_id: article.id, ...article.dialect }));
 
 const sourceMap = new Map<string, Row>();

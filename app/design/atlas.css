@@ -203,3 +203,9 @@
   .lm, .nb-dossier-visual.has-map .lm { aspect-ratio: 16 / 10; height: auto; }
   .nb-dossier-visual.has-map .dv-photo img { height: auto; }
 }
+
+/* ---------- Thẻ hồ sơ chưa có ảnh riêng: ảnh bối cảnh thật, có nhãn ---------- */
+.nb-ctx-badge { position: absolute; top: 10px; left: 10px; z-index: 2; padding: 3px 9px; border-radius: 999px; background: rgba(42, 30, 22, .72); color: #FBF7F0; font: 700 10.5px/1.3 var(--f-ui); letter-spacing: .06em; text-transform: uppercase; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); pointer-events: none; }
+.nb-story-card.has-context .nb-story-media img { filter: saturate(.85); }
+.nb-story-word.on-photo { inset: auto 0 0 0; display: block; place-items: unset; padding: 40px 18px 14px; background: linear-gradient(0deg, rgba(42, 30, 22, .82) 0%, rgba(42, 30, 22, .45) 55%, rgba(42, 30, 22, 0) 100%); color: #FBF7F0 !important; font-family: var(--f-script) !important; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.9rem) !important; font-weight: 400; line-height: 1.05 !important; letter-spacing: 0; text-align: left; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
+.coll-feature-media { position: relative; }

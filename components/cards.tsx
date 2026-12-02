@@ -3,6 +3,7 @@ import { ph } from '@/lib/media';
 import { categories } from '@/lib/catalog';
 import type { Row } from '@/lib/static-data';
 import { nfc, topics } from '@/lib/editorial-model';
+import { contextPhoto } from '@/lib/context-photos';
 
 /** Màu nhận diện cho từng chuyên mục: sông, hoàng hôn, bông súng. */
 export const categoryTone: Record<string, 'river' | 'dusk' | 'lily'> = {
@@ -49,13 +50,16 @@ export function StoryCard({ item: c, preview = false, headingLevel = 3 }: { item
   const isWord = c.content_kind === 'dialect';
   const href = preview ? `/quan-tri/ban-thao/${c.id}` : `/ho-so/${c.slug}`;
   const H = headingLevel === 2 ? 'h2' : 'h3';
-  const motif = c.topic === 'architecture' ? 'house' : collection.motif;
+  // Hồ sơ chưa có ảnh đúng nội dung vẫn mở bằng ảnh thật: ảnh bối cảnh cùng chương, có nhãn và ghi công riêng.
+  const ctx = c.image_url ? null : contextPhoto(String(c.id), c.category);
+  const src = c.image_url ?? ctx!.url;
+  const headword = isWord ? nfc(String(c.title)).split(/[:/]/)[0].trim() : '';
   return (
-    <article className={`nb-story-card tone-${tone}`}>
-      <a className={`nb-story-media ${c.image_url ? 'ph' : ''}`} href={href} tabIndex={-1} aria-hidden="true" style={ph(c.image_url)}>
-        {c.image_url
-          ? <Image src={c.image_url} alt="" width={800} height={600} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 480px" loading="lazy" />
-          : isWord ? <span className="nb-story-word">{nfc(c.title)}</span> : <Motif kind={motif} />}
+    <article className={`nb-story-card tone-${tone}${ctx ? ' has-context' : ''}`}>
+      <a className="nb-story-media ph" href={href} tabIndex={-1} aria-hidden="true" style={ph(src)}>
+        <Image src={src} alt="" width={800} height={600} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 480px" loading="lazy" style={ctx?.position ? { objectPosition: ctx.position } : undefined} />
+        {ctx && <span className="nb-ctx-badge">Ảnh bối cảnh</span>}
+        {isWord && <span className="nb-story-word on-photo">{headword}</span>}
       </a>
       <div className="nb-story-body">
         <p className="nb-story-kicker">{c.topic && topics[c.topic] ? topics[c.topic] : collection.name}</p>
@@ -65,7 +69,9 @@ export function StoryCard({ item: c, preview = false, headingLevel = 3 }: { item
         {!isWord && <EvidenceMix sectionsJson={c.sections_json} compact />}
         {preview && <span className={`status status-${c.cms_status ?? 'draft'}`}>{c.cms_status ?? 'Bản nháp'}</span>}
       </div>
-      {c.image_url && <small className="nb-story-credit">Ảnh: {c.image_author}, {c.image_source_url ? <a href={c.image_source_url} target="_blank" rel="noreferrer">{c.image_license}</a> : c.image_license}</small>}
+      {c.image_url
+        ? <small className="nb-story-credit">Ảnh: {c.image_author}, {c.image_source_url ? <a href={c.image_source_url} target="_blank" rel="noreferrer">{c.image_license}</a> : c.image_license}</small>
+        : <small className="nb-story-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {ctx!.author}, <a href={ctx!.source_url} target="_blank" rel="noreferrer">{ctx!.license_name}</a></small>}
     </article>
   );
 }

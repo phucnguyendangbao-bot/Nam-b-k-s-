@@ -10,8 +10,9 @@ import { LexiconPlay } from './interactive/lexicon-play';
 import { KnowledgeContext } from './knowledge-context';
 import { knowledgeRelated } from '@/lib/knowledge';
 import { siteUrl } from '@/lib/site-url';
-import { chapterAnchor, storyImages, storyPosition, type StoryImage } from '@/lib/story';
+import { chapterAnchor, storyPosition, type StoryImage } from '@/lib/story';
 import { placeImage } from '@/lib/place-photos';
+import { contextPhoto, type ContextPhoto } from '@/lib/context-photos';
 import { LocatorMap } from './interactive/locator-map';
 import { DossierFestivals } from './festivals';
 import { Milestones, NarrativeText, SectionHead, VoiceShift, WordsRise } from './narrative';
@@ -150,7 +151,7 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
       {featured && (
         <article className={`coll-feature tone-${tone}`}>
           <a className={`coll-feature-media ${featured.image_url ? 'ph' : ''}`} href={`/ho-so/${featured.slug}`} tabIndex={-1} aria-hidden="true" style={ph(featured.image_url)}>
-            {featured.image_url ? <Image src={featured.image_url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /> : <Motif kind={collection.motif} />}
+            {featured.image_url ? <Image src={featured.image_url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /> : <><Image src={contextPhoto(String(featured.id), featured.category).url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /><span className="nb-ctx-badge">Ảnh bối cảnh</span></>}
           </a>
           <div className="coll-feature-body">
             <p className="coll-sub">Nên đọc trước</p>
@@ -182,11 +183,8 @@ function storyMedia(img: StoryImage, id: string): Row {
     license_name: img.license_name, license_url: img.license_url, modifications: img.modifications, attribution: img.attribution };
 }
 
-type ChapterLite = { n: number; name: string; image?: StoryImage };
-
 /** Khung hình mở đầu cho hồ sơ chưa có ảnh đúng nội dung: bản đồ vị trí (nếu có tọa độ) và ảnh bối cảnh, nói rõ nó là gì. */
-function DossierVisual({ title, area, loc, chapter, hasGallery }: { title: string; area?: string | null; loc: { id: string; lat: number; lng: number } | null; chapter: ChapterLite | null; hasGallery: boolean }) {
-  const img = chapter?.image ?? storyImages.prologue;
+function DossierVisual({ title, area, loc, img, hasGallery }: { title: string; area?: string | null; loc: { id: string; lat: number; lng: number } | null; img: ContextPhoto; hasGallery: boolean }) {
   return (
     <div className={`nb-dossier-visual nx-cover${loc ? ' has-map' : ''}`} id={hasGallery ? undefined : 'hinh-anh'}>
       {loc && (
@@ -201,11 +199,11 @@ function DossierVisual({ title, area, loc, chapter, hasGallery }: { title: strin
       )}
       <figure className="dv-photo">
         <div className="ph" style={ph(img.url)}>
-          <Image src={img.url} alt={img.alt} width={img.width} height={img.height} priority quality={80} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
+          <Image src={img.url} alt={img.alt} width={1600} height={1067} priority quality={80} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
         </div>
         <figcaption>
-          <span className="dv-kind">Ảnh bối cảnh{chapter ? ` · Chương ${chapter.n} ${chapter.name}` : ''}</span>
-          Không chụp riêng cho hồ sơ này; hồ sơ chưa có ảnh đúng nội dung được cấp quyền. {img.caption}{' '}
+          <span className="dv-kind">Ảnh bối cảnh{img.chapter ? ` · Chương ${img.chapter.n} ${img.chapter.name}` : ''}</span>
+          Không chụp riêng cho hồ sơ này; hồ sơ chưa có ảnh đúng nội dung được cấp quyền. Ảnh: {img.caption}{' '}
           <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
         </figcaption>
       </figure>
@@ -392,7 +390,7 @@ export function DossierView({ article: c, citations, media, dialect, related, to
         )}
       </header>
       {cover && <div className="nb-dossier-cover nx-cover"><DocumentaryImage media={cover} eager /></div>}
-      {visual && <DossierVisual title={nfc(c.title)} area={c.historical_area} loc={loc} chapter={storyPosition(String(c.id))?.chapter ?? null} hasGallery={images.length > 0} />}
+      {visual && <DossierVisual title={nfc(c.title)} area={c.historical_area} loc={loc} img={contextPhoto(String(c.id), c.category)} hasGallery={images.length > 0} />}
       <div className="dossier-layout">
         <article className="dossier-main">
           <div className="dossier-lead">
