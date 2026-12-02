@@ -8,6 +8,7 @@
 import { Config } from "@remotion/cli/config";
 
 Config.setRspack(true);
-Config.setVideoImageFormat("jpeg");
+// Khung trung gian dạng PNG (không nén mất dữ liệu) để ảnh không bị vỡ trước khi mã hóa video.
+Config.setVideoImageFormat("png");
 Config.setOverwriteOutput(true);
 Config.setDefaultPremountInSeconds(2);

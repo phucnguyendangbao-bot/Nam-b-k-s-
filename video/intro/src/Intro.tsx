@@ -19,23 +19,23 @@ export const TOTAL = 6 * SCENE + FINALE - 6 * FADE; // 378 khung = 12,6 giây �
 const scenes: Omit<SceneProps, "len">[] = [
   {
     img: "media/story-cu-lao-dung-nasa-iss.webp", position: "50% 50%", label: "Chương 1 · Nước", line: "Trước hết là nước.",
-    credit: "Ảnh: NASA Johnson Space Center, phạm vi công cộng", move: { s: [1.32, 1.12], x: [0, 0], y: [0, 0] },
+    credit: "Ảnh: NASA Johnson Space Center, phạm vi công cộng", move: { s: [1.22, 1.04], x: [0, 0], y: [0, 0] },
   },
   {
     img: "media/den-tho-nguyen-huu-canh-btdn.webp", position: "50% 38%", label: "Chương 2 · Dấu vết", line: "Những lớp đất biết kể.",
-    credit: "Ảnh: Bùi Thụy Đào Nguyên, CC BY-SA 3.0", move: { s: [1.08, 1.2], x: [0, 0], y: [1.5, -1.5] },
+    credit: "Ảnh: Bùi Thụy Đào Nguyên, CC BY-SA 3.0", move: { s: [1, 1.06], x: [0, 0], y: [0, 0] }, mode: "frame",
   },
   {
     img: "media/story-cho-noi-cai-rang-astesana.webp", position: "50% 70%", label: "Chương 3 · Bến sông", line: "Đời sống họp lại bên bến.",
-    credit: "Ảnh: Jean-Marc Astesana, CC BY-SA 2.0", move: { s: [1.14, 1.14], x: [3, -3], y: [0, 0] },
+    credit: "Ảnh: Jean-Marc Astesana, CC BY-SA 2.0", move: { s: [1.1, 1.1], x: [2.5, -2.5], y: [0, 0] },
   },
   {
-    img: "media/story-nha-co-binh-thuy-daae.webp", position: "50% 55%", label: "Chương 4 · Nếp nhà", line: "Từ bậc thềm vào gian nhà.",
+    img: "media/binh-thuy-house-daae-original.jpg", position: "50% 55%", label: "Chương 4 · Nếp nhà", line: "Từ bậc thềm vào gian nhà.",
     credit: "Ảnh: Daaé, phạm vi công cộng", move: { s: [1.22, 1.05], x: [0, 0], y: [0, 0] },
   },
   {
     img: "media/story-chua-doi-soc-trang-mai-lan.webp", position: "45% 50%", label: "Chương 5 · Mùa hội", line: "Khi các cộng đồng gặp nhau.",
-    credit: "Ảnh: Mai Lan, CC BY-SA 2.0", move: { s: [1.12, 1.12], x: [-3, 3], y: [0, 0] },
+    credit: "Ảnh: Mai Lan, CC BY-SA 2.0", move: { s: [1.1, 1.1], x: [-2.5, 2.5], y: [0, 0] },
   },
   {
     img: "media/tuc-ngu-huynh-tinh-cua-trang-6.jpg", position: "50% 0%", label: "Chương 6 · Tiếng nói", line: "Lời xưa còn trong lời nay.",

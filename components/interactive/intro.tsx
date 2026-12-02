@@ -9,7 +9,7 @@ import { useEffect, useRef, useState } from 'react';
  * trùng với ảnh mở đầu trang chủ nên khi màn kéo lên, trang chủ nối tiếp không vấp.
  * Nhạc nền tổng hợp bằng code (thang ngũ cung, tiếng gảy kiểu đàn tranh, không dùng nhạc có bản quyền).
  *
- * Trình duyệt không cho tự phát tiếng: video chạy im lặng, có nút bật tiếng. Màn hình dọc nhận bản dọc.
+ * Trình duyệt không cho tự phát tiếng: video chạy im lặng, có nút bật tiếng. Màn hình dọc nhận bản dọc; màn rộng nhận 1080p.
  * Video chỉ được tải khi màn mở đầu thật sự hiện. Không chạy được (lỗi, mạng chậm quá 3,5 giây) thì bỏ qua luôn.
  * Bật hay không do INTRO_GATE trong <head> quyết định trước khi trang vẽ: chỉ ở trang chủ, chưa xem trong phiên,
  * không có #mục trên địa chỉ, không bật giảm chuyển động. `?intro=1` để xem lại.
@@ -17,7 +17,8 @@ import { useEffect, useRef, useState } from 'react';
  */
 export const INTRO_GATE = "try{var d=document.documentElement,f=/[?&]intro=1(&|$)/.test(location.search);if(location.pathname==='/'&&(f||(!location.hash&&!sessionStorage.getItem('nbks-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches))){d.classList.add('intro-on');sessionStorage.setItem('nbks-intro','1')}}catch(e){}";
 
-const SRC = { wide: '/media/intro/intro-720.mp4', tall: '/media/intro/intro-portrait-720.mp4' };
+// Màn rộng (tính cả mật độ điểm ảnh) nhận bản 1080p; màn ngang nhỏ nhận 720p; màn dọc nhận bản dọc 1080×1920.
+const SRC = { wide: '/media/intro/intro-1080.mp4', small: '/media/intro/intro-720.mp4', tall: '/media/intro/intro-portrait-1080.mp4' };
 const POSTER = { wide: '/media/intro/poster.jpg', tall: '/media/intro/poster-portrait.jpg' };
 
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
@@ -33,7 +34,8 @@ export function Intro(_props: { total?: number }) {
     const v = video.current;
     if (!root.classList.contains('intro-on') || !el || !v) return;
     const tall = matchMedia('(orientation: portrait)').matches;
-    const url = tall ? SRC.tall : SRC.wide;
+    const sharp = innerWidth * (devicePixelRatio || 1) >= 1500;
+    const url = tall ? SRC.tall : sharp ? SRC.wide : SRC.small;
     v.poster = tall ? POSTER.tall : POSTER.wide;
     if (!v.src.endsWith(url)) v.src = url;
     v.muted = true;

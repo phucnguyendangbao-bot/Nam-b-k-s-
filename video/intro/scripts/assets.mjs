@@ -12,5 +12,7 @@ mkdirSync(new URL('media/', here), { recursive: true });
 mkdirSync(new URL('fonts/', here), { recursive: true });
 for (const f of media) copyFileSync(new URL(`media/${f}`, site), new URL(`media/${f}`, here));
 for (const f of fonts) copyFileSync(new URL(`fonts/${f}`, site), new URL(`fonts/${f}`, here));
+// Nhà cổ Bình Thủy: dùng bản gốc 3072×2304 (Daaé, phạm vi công cộng) trong asset-research, nét hơn bản 2400 px của web.
+copyFileSync(new URL('../../../../asset-research/binh-thuy-house-daae-original.jpg', import.meta.url), new URL('media/binh-thuy-house-daae-original.jpg', here));
 // Nhạc: 12,6 giây; nhịp chuyển cảnh mỗi 1,4 giây; hợp âm cuối lúc tên web hiện ra.
 execFileSync('python3', [new URL('music.py', import.meta.url).pathname, '12.6', '1.4,2.8,4.2,5.6,7.0,8.4', '8.85', new URL('music.wav', here).pathname], { stdio: 'inherit' });

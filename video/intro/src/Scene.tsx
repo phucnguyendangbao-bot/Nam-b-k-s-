@@ -19,7 +19,8 @@ export type SceneProps = {
   credit: string;
   move: Move;
   /** "page": ảnh dọc (trang sách) đặt như tờ giấy trên nền tối, máy lia dọc theo trang. */
-  mode?: "cover" | "page";
+  /** "frame": ảnh dọc độ phân giải vừa phải đặt nguyên khung, nền là chính ảnh ấy mờ và tối, để không phải phóng to làm nhòe. */
+  mode?: "cover" | "page" | "frame";
   /** Số khung của cảnh (gồm cả phần chồng chuyển cảnh). */
   len: number;
 };
@@ -37,7 +38,24 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
 
   return (
     <AbsoluteFill style={{ backgroundColor: "#07101d", overflow: "hidden" }}>
-      {mode === "cover" ? (
+      {mode === "frame" && !portrait ? (
+        <AbsoluteFill>
+          <Img src={staticFile(img)} style={{ position: "absolute", inset: "-6%", width: "112%", height: "112%", objectFit: "cover", filter: "blur(38px) brightness(.45) saturate(.8)" }} />
+          <Img
+            src={staticFile(img)}
+            style={{
+              position: "absolute",
+              right: "6%",
+              top: "7%",
+              height: "86%",
+              boxShadow: "0 40px 90px rgba(0,0,0,.55)",
+              borderRadius: 6,
+              filter: "saturate(0.92) contrast(1.06) sepia(0.06)",
+              scale: interpolate(frame, [0, sceneLen], move.s, { extrapolateLeft: "clamp", extrapolateRight: "clamp" }),
+            }}
+          />
+        </AbsoluteFill>
+      ) : mode === "cover" || mode === "frame" ? (
         <Img
           src={staticFile(img)}
           style={{
@@ -95,7 +113,7 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
           left: portrait ? 130 * u : 150 * u,
           right: portrait ? 130 * u : undefined,
           bottom: portrait ? 360 * u : 230 * u,
-          maxWidth: portrait ? undefined : 1560 * u,
+          maxWidth: portrait ? undefined : (mode === "frame" ? 900 : 1560) * u,
           color: "#F6F1E6",
         }}
       >
