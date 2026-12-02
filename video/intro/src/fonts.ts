@@ -1,12 +1,11 @@
 import { loadFont } from "@remotion/fonts";
 import { staticFile } from "remotion";
 
-// Ba họ chữ của site Nam Bộ Ký Sự (giấy phép OFL), nạp đủ bộ chữ Việt.
+// Họ chữ của site Nam Bộ Ký Sự (giấy phép OFL), nạp đủ bộ chữ Việt. Tiêu đề Playfair Display (thay Charm 02/12/2026).
 const faces: [string, string, string, string?][] = [
-  ["Charm", "charm-vietnamese-700-normal.woff2", "700"],
-  ["Charm", "charm-latin-700-normal.woff2", "700"],
-  ["Newsreader", "newsreader-vietnamese-400-italic.woff2", "400", "italic"],
-  ["Newsreader", "newsreader-latin-400-italic.woff2", "400", "italic"],
+  ["Playfair Display", "playfair-display-vietnamese-700-normal.woff2", "700"],
+  ["Playfair Display", "playfair-display-latin-700-normal.woff2", "700"],
+  ["Playfair Display", "playfair-display-latin-ext-700-normal.woff2", "700"],
   ["Be Vietnam Pro", "be-vietnam-pro-vietnamese-500-normal.woff2", "500"],
   ["Be Vietnam Pro", "be-vietnam-pro-latin-500-normal.woff2", "500"],
   ["Be Vietnam Pro", "be-vietnam-pro-vietnamese-700-normal.woff2", "700"],

@@ -36,18 +36,18 @@ export const Finale: React.FC<{ len: number; credit: string }> = ({ len, credit 
         style={{
           opacity: out,
           background:
-            "linear-gradient(180deg, rgba(8,14,26,.72) 0%, rgba(8,14,26,.38) 45%, rgba(8,14,26,.7) 100%), radial-gradient(70% 45% at 50% 100%, rgba(243,201,105,.35), rgba(224,90,58,.12) 45%, rgba(0,0,0,0) 75%)",
+            "linear-gradient(180deg, rgba(22,15,10,.72) 0%, rgba(22,15,10,.38) 45%, rgba(22,15,10,.7) 100%), radial-gradient(70% 45% at 50% 100%, rgba(243,201,105,.35), rgba(224,90,58,.12) 45%, rgba(0,0,0,0) 75%)",
         }}
       />
       <AbsoluteFill style={{ justifyContent: "center", alignItems: "center", opacity: out, color: "#F6F1E6" }}>
         <div style={{ position: "relative", textAlign: "center" }}>
           <div
             style={{
-              fontFamily: "Charm",
+              fontFamily: "Playfair Display",
               fontWeight: 700,
-              fontSize: (portrait ? 150 : 176) * u,
+              fontSize: (portrait ? 124 : 150) * u,
               lineHeight: 1.1,
-              padding: `0 ${0.12 * 176 * u}px ${0.16 * 176 * u}px`,
+              padding: `0 ${0.12 * 150 * u}px ${0.16 * 150 * u}px`,
               textShadow: "0 6px 50px rgba(0,0,0,.5)",
               clipPath: `inset(-30% ${interpolate(f, [12, 62], [100, -6], { ...c, easing: Easing.bezier(0.45, 0.05, 0.2, 1) })}% -40% -6%)`,
               whiteSpace: portrait ? "normal" : "nowrap",

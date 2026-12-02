@@ -113,7 +113,7 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
           left: portrait ? 130 * u : 150 * u,
           right: portrait ? 130 * u : undefined,
           bottom: portrait ? 360 * u : 230 * u,
-          maxWidth: portrait ? undefined : (mode === "frame" ? 900 : 1560) * u,
+          maxWidth: portrait ? undefined : (mode === "frame" ? 960 : 1560) * u,
           color: "#F6F1E6",
         }}
       >
@@ -147,9 +147,9 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
         </div>
         <div
           style={{
-            fontFamily: "Charm",
+            fontFamily: "Playfair Display",
             fontWeight: 700,
-            fontSize: (portrait ? 104 : 118) * u,
+            fontSize: (portrait ? 86 : mode === "frame" ? 80 : 98) * u,
             lineHeight: 1.12,
             marginTop: 14 * u,
             textShadow: "0 4px 40px rgba(0,0,0,.45)",
