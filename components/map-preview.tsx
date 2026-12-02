@@ -19,14 +19,20 @@ export function MapPreview({ places, tours }: { places: HeritagePlace[]; tours: 
   const pt = (lng: number, lat: number) => [ox + (lng * k - minX) * scale, oy + (-lat - minY) * scale] as const;
   const path = (coords: [number, number][]) => coords.map(([lng, lat], i) => { const [x, y] = pt(lng, lat); return `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`; }).join('');
 
-  // Nhãn cố định chỉ cho điểm không chen nhãn khác (cách ≥ 90px); điểm sát nhau hiện nhãn khi rê chuột hoặc focus.
-  const labeled: [number, number][] = [];
-  const showLabel = places.map(p => {
+  // Nhãn là tên ngắn (trước dấu hai chấm). Chỉ hiện cố định khi khung chữ không chồng nhãn khác và không tràn khung;
+  // sát mép phải thì đặt nhãn sang trái điểm. Điểm còn lại hiện nhãn khi rê chuột hoặc focus.
+  const short = (name: string) => name.split(/[:–—(]/)[0].trim();
+  const boxes: { x1: number; y1: number; x2: number; y2: number }[] = [];
+  const labels = places.map(p => {
     const [x, y] = pt(p.lng, p.lat);
-    if (labeled.some(([a, b]) => Math.hypot(a - x, b - y) < 90)) return false;
-    labeled.push([x, y]);
-    return true;
+    const w = short(p.name).length * 7.4 + 8;
+    const left = x + 12 + w > W - 8;
+    const box = left ? { x1: x - 12 - w, y1: y - 26, x2: x - 6, y2: y - 2 } : { x1: x + 6, y1: y - 26, x2: x + 12 + w, y2: y - 2 };
+    const clash = box.x1 < 4 || boxes.some(b => box.x1 < b.x2 && box.x2 > b.x1 && box.y1 < b.y2 && box.y2 > b.y1);
+    if (!clash) boxes.push(box);
+    return { show: !clash, left };
   });
+  const showLabel = labels.map(l => l.show);
 
   return (
     <figure className="map-preview">
@@ -45,7 +51,7 @@ export function MapPreview({ places, tours }: { places: HeritagePlace[]; tours: 
             <a key={p.id} href={`/ban-do?diem=${encodeURIComponent(p.id)}`} className={`mp-pin coord-${p.coord}${showLabel[i] ? ' is-labeled' : ''}`} aria-label={`${p.name}, mở trên bản đồ`}>
               <circle cx={x} cy={y} r="14" className="mp-halo" />
               <circle cx={x} cy={y} r="5.5" className="mp-dot" />
-              <text x={x + 12} y={y - 10} className="mp-label">{p.name}</text>
+              <text x={labels[i].left ? x - 12 : x + 12} y={y - 10} textAnchor={labels[i].left ? 'end' : 'start'} className="mp-label">{short(p.name)}</text>
               <title>{`${i + 1}. ${p.name}`}</title>
             </a>
           );

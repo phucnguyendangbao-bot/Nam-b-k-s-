@@ -242,3 +242,27 @@
   .bento-cell:not(.is-lg) .bento-card.tone-deep .bento-glyph { background: rgba(255, 255, 255, .08); }
   .bento-cell:not(.is-lg) .bento-card.tone-deep .bento-meta { color: #fff; }
 }
+
+/* ---------- Trang chủ gọn vừa (02/12/2026): giữ đủ phần, bớt khoảng trống, ảnh và dải sóng thấp hơn ---------- */
+.home .sx { padding-block: clamp(3rem, 2.4rem + 3.2vw, 5.5rem); }
+.home .ch { padding-top: clamp(2.5rem, 2rem + 2.4vw, 4rem); padding-bottom: clamp(1.75rem, 3vw, 2.75rem); }
+.home .ch-top { margin-bottom: var(--s-5); }
+.home .ch-media-frame { aspect-ratio: 7 / 2; }
+.home .ch-photo-frame { aspect-ratio: 1 / 1; }
+.home .ch-tide { padding: clamp(1.25rem, 2.4vw, 2rem) 0 clamp(2.75rem, 4.2vw, 3.5rem); }
+.home .ket .mem { margin-top: clamp(3rem, 2.4rem + 3.2vw, 5.5rem); }
+.home .bento { --row: clamp(11rem, 14vw, 13rem); }
+.ch-entry.has-context .ch-entry-media img { filter: saturate(.85); }
+.ch-entry-media { position: relative; }
+@media (max-width: 700px) { .home .ch-media-frame { aspect-ratio: 16 / 9; } }
+@media (min-width: 1100px) { .home .toc { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.home .map-preview svg { max-height: 20rem; }
+.home .ch-media-frame { aspect-ratio: 9 / 2; }
+.home .ch-track .ch-entry-media { aspect-ratio: 3 / 2; }
+@media (max-width: 700px) { .home .ch-media-frame { aspect-ratio: 16 / 9; } }
+.home .ch-tide { padding: clamp(1rem, 2vw, 1.5rem) 0 clamp(2.25rem, 3.6vw, 3rem); }
+.home .ch { padding-top: clamp(2.25rem, 1.8rem + 2vw, 3.5rem); }
+.home .ch { padding-bottom: clamp(1.25rem, 2.4vw, 2rem); }
+.home .ch-top { margin-bottom: var(--s-4); }
+.home .sx-head { margin-bottom: clamp(1.5rem, 1rem + 1.6vw, 2.5rem); }
+.home .ch-tide .ch-river { margin-bottom: var(--s-4); }

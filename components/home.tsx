@@ -12,6 +12,7 @@ import { heritagePlaces } from '@/lib/heritage-places';
 import { knowledgeCounts } from '@/lib/knowledge';
 import { ensureSeed, publicContents, publicWords, type Row } from '@/lib/static-data';
 import { chapterAnchor, chapters, storyImages, type StoryImage } from '@/lib/story';
+import { freshContextPhoto, type ContextPhoto } from '@/lib/context-photos';
 import { Track } from '@/components/interactive/track';
 import { CountUp } from '@/components/interactive/count-up';
 import { StoryRiver } from '@/components/interactive/story-river';
@@ -97,7 +98,9 @@ export default async function Home() {
   const vocabIds = new Set(vocabWords.map(w => w.id));
   const hero = storyImages.prologue;
   const story = chapters.map(c => ({ ...c, rows: c.ids.map(id => byId.get(id)).filter((x): x is Row => Boolean(x)) }));
-  const usedImages = new Set<string>();
+  // Ảnh chương giữ chỗ trước: ảnh dẫn và ảnh bối cảnh của chương khác không lấy trùng.
+  const reserved = story.flatMap(c => c.image ? [c.image.url, ...(c.image.sameAs ? [c.image.sameAs] : [])] : []);
+  const usedImages = new Set<string>([hero.url, ...reserved]);
 
   return (
     <main id="main" className="home is-story">
@@ -162,11 +165,13 @@ export default async function Home() {
         const isWords = c.slug === 'tieng-noi';
         const list = isWords ? c.rows.filter(r => !vocabIds.has(String(r.id))) : c.rows;
         if (c.image?.sameAs) usedImages.add(c.image.sameAs);
+        if (c.image) usedImages.add(c.image.url);
         // Chương chưa có ảnh chương: lấy ảnh tư liệu thật của một hồ sơ trong chương đặt cạnh tiêu đề (thay tranh nét vẽ).
         const lead = c.image ? undefined : list.find(r => r.image_url && !usedImages.has(r.image_url as string));
         if (lead) usedImages.add(lead.image_url as string);
         // Một ảnh chỉ hiện một lần trên trang: hồ sơ dùng chung ảnh với bài trước thì chỉ hiện chữ.
         const shown = list.map(r => { const u = r.image_url as string | null; const show = Boolean(u && !usedImages.has(u)); if (u) usedImages.add(u); return show; });
+        const chapterUsed = new Set<string>([hero.url, ...reserved, ...list.filter((_, i) => shown[i]).map(r => r.image_url as string), ...(lead ? [lead.image_url as string] : [])]);
         const scene = sceneOf(c.slug), after = sceneOf(next?.slug);
         return (
           <Fragment key={c.n}>
@@ -189,7 +194,12 @@ export default async function Home() {
                   <Track label={`Các hồ sơ trong chương ${c.n}`}>
                     <ol className="ch-list ch-track-list" data-reveal>
                       {pics.map(r => <ChapterEntry key={r.id} row={r} label={label(r)} image />)}
-                      {texts.map(r => <ChapterEntry key={r.id} row={r} label={label(r)} image={false} />)}
+                      {texts.map(r => {
+                        // Thẻ chưa có ảnh riêng: ảnh bối cảnh của chính chương, có nhãn, không lặp trong chương và không trùng ảnh đầu trang/ảnh chương; hết ảnh thì giữ thẻ chữ.
+                        const ctx = freshContextPhoto(String(r.id), r.category as string, chapterUsed);
+                        if (ctx) chapterUsed.add(ctx.url);
+                        return <ChapterEntry key={r.id} row={r} label={label(r)} image={false} ctx={ctx} />;
+                      })}
                     </ol>
                   </Track>
                 );
@@ -283,21 +293,23 @@ function ChapterFigure({ img }: { img: StoryImage }) {
 }
 
 /** Một hồ sơ trong chương: số thứ tự, lĩnh vực, tiêu đề, tóm tắt; ảnh tư liệu của chính hồ sơ nếu có. */
-function ChapterEntry({ row: r, label, image }: { row: Row; label: string; image: boolean }) {
-  const img = image ? r.image_url as string : null;
+function ChapterEntry({ row: r, label, image, ctx }: { row: Row; label: string; image: boolean; ctx?: ContextPhoto }) {
+  const img = image ? r.image_url as string : ctx?.url ?? null;
   return (
-    <li className={`ch-entry ${img ? 'has-img' : 'is-text'}`}>
+    <li className={`ch-entry ${img ? 'has-img' : 'is-text'}${ctx ? ' has-context' : ''}`} data-typographic={img ? undefined : ''}>
       {!img && <span className="ch-entry-big" aria-hidden="true">{label}</span>}
       {img && (
         <a className="ch-entry-media ph" href={`/ho-so/${r.slug}`} tabIndex={-1} aria-hidden="true" style={ph(img)}>
-          <Image src={img} alt="" width={720} height={480} sizes="(max-width: 560px) 100vw, (max-width: 1100px) 50vw, 600px" />
+          <Image src={img} alt="" width={720} height={480} sizes="(max-width: 560px) 100vw, (max-width: 1100px) 50vw, 600px" style={ctx?.position ? { objectPosition: ctx.position } : undefined} />
+          {ctx && <span className="nb-ctx-badge">Ảnh bối cảnh</span>}
         </a>
       )}
       <div className="ch-entry-body">
         <p className="ch-entry-kicker"><span>{label}</span>{topics[r.topic] ?? collectionFor(r.category).name}</p>
         <h3><a href={`/ho-so/${r.slug}`}>{nfc(r.title)}</a></h3>
         <p className="ch-entry-sum">{r.summary}</p>
-        {img && <small className="ch-entry-credit">Ảnh: {credit(r)}</small>}
+        {img && !ctx && <small className="ch-entry-credit">Ảnh: {credit(r)}</small>}
+        {ctx && <small className="ch-entry-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {ctx.author}, {ctx.license_name}</small>}
       </div>
     </li>
   );

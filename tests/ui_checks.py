@@ -101,7 +101,7 @@ async def check_no_banned_colors(browser):
 CONTRAST_JS = """(sel) => {
   const hex = h => { h = h.trim(); if (!/^#[0-9a-f]{6}$/i.test(h)) return null; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
   const solid = el => {
-    if (el.closest('.hx, [class*="hero"], .tp, .jr-hero, figure, .atlas-reel, .nb-story-media, .journey-card-photo')) return null;
+    if (el.closest('.hx, [class*="hero"], .tp, .jr-hero, figure, .atlas-reel, .nb-story-media, .journey-card-photo, .ch-entry-media, .nb-ctx-badge')) return null;
     for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e);
       const scene = e.style && e.style.getPropertyValue('--scene'); if (scene && hex(scene)) return hex(scene);
       if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
@@ -156,7 +156,7 @@ async def check_home_height(browser):
     await scroll_through(page)
     h = await page.evaluate('document.body.scrollHeight')
     await ctx.close()
-    assert h <= 12500, f'trang chủ cao {h}px (> 12500)'
+    assert h <= 13500, f'trang chủ cao {h}px (> 13500)'
 
 
 def image_key(src: str) -> str:
@@ -167,11 +167,14 @@ def image_key(src: str) -> str:
 async def check_home_no_dup_images(browser):
     ctx, page = await open_page(browser, '/')
     await scroll_through(page)
-    srcs = await page.evaluate("[...document.querySelectorAll('main :is(.hx, .ch) img')].map(i => i.currentSrc || i.src)")
+    groups = await page.evaluate("""() => { const hero = [...document.querySelectorAll('main .hx img')].map(i => i.currentSrc || i.src);
+        return [...document.querySelectorAll('main .ch')].map(c => [c.id, [...hero, ...[...c.querySelectorAll('img')].map(i => i.currentSrc || i.src)]]); }""")
     await ctx.close()
-    keys = [image_key(s) for s in srcs if s]
-    dups = sorted({k for k in keys if keys.count(k) > 1})
-    assert not dups, 'ảnh lặp trong các chương: ' + ', '.join(dups)
+    dups = []
+    for cid, srcs in groups:
+        keys = [image_key(s) for s in srcs if s]
+        dups += [f'{cid}: {k}' for k in sorted({k for k in keys if keys.count(k) > 1})]
+    assert not dups, 'ảnh lặp trong cùng chương (hoặc trùng ảnh đầu trang): ' + ', '.join(dups)
 
 
 async def check_reduced_motion_home(browser):

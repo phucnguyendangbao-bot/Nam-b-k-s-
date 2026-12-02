@@ -39,3 +39,15 @@ export function contextPhoto(id: string, category?: string | null): ContextPhoto
   const pick = pool[(slot >= 0 ? slot : hash(id)) % pool.length];
   return { ...pick, chapter: ch ? { n: ch.n, name: ch.name } : undefined };
 }
+
+/** Ảnh bối cảnh đầu tiên chưa có trong `used` (trang chủ không lặp ảnh); hết thì trả undefined để dùng thẻ chữ. */
+export function freshContextPhoto(id: string, category: string | null | undefined, used: Set<string>): ContextPhoto | undefined {
+  const { byChapter } = pools();
+  const ch = chapters.find(c => c.ids.includes(id));
+  // Chỉ lấy trong cùng chương: ảnh chuyên mục khác chương dễ lạc đề (đàn kìm cạnh rừng tràm).
+  if (!ch) return undefined;
+  const pool = byChapter.get(ch.n) ?? [];
+  const first = contextPhoto(id, category);
+  const pick = [first, ...pool].find(p => !used.has(p.url) && pool.some(q => q.url === p.url));
+  return pick && { ...pick, chapter: ch ? { n: ch.n, name: ch.name } : undefined };
+}

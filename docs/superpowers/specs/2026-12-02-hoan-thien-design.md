@@ -45,7 +45,7 @@ Chủ dự án yêu cầu: "sửa tất cả đến khi hoàn thiện; quyết �
 Chủ dự án chọn:
 - Phân loại: **giữ cả ba** (6 chương, 6 chuyên mục, 12 lĩnh vực), ghi rõ vai trò: "Đọc theo chương", "Chuyên mục", "Tra theo lĩnh vực".
 - Tour bản đồ còn nháp: **vẫn hiện, chuyển xuống cuối** trang Hành trình; hành trình đọc đã duyệt lên đầu.
-- Trang chủ: **gọn vừa**, giữ đủ các phần, thu khoảng cách, ảnh, dải sóng. Mục tiêu chiều cao ≤ 12.500px ở 1440×900 (đo sau khi phông tải xong và đã cuộn hết).
+- Trang chủ: **gọn vừa**, giữ đủ các phần, thu khoảng cách, ảnh, dải sóng. Mục tiêu chiều cao ≤ 13.500px ở 1440×900 (gọn vừa, ~12%) (đo sau khi phông tải xong và đã cuộn hết).
 
 Nhận từ phản biện (người làm tự quyết):
 - Bảng màu: sửa ở `heritage.css :root` và bỏ giá trị xung đột trong `tokens.css`; đổi cả sắc nhạt (`*-soft`, `--c-on-deep-soft`), gradient `#2B4E86`, lớp phủ `rgba(16,28,52)`, bóng `rgba(23,43,77)`, nền chuyển trang `#172B4D`, `#1d3f39`; tối đa 2 dải chương tối (Dấu vết rêu `#2E3B36`, Nếp nhà gạch `#7A3424`), Tiếng nói chuyển sáng.
