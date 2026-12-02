@@ -5,6 +5,7 @@ import { JourneyReader, type ReadingStop } from './interactive/journey-reader';
 import { contentCitations, tourStops, type Row } from '@/lib/static-data';
 import { parseSections } from '@/lib/editorial-model';
 import { freshJourneyPhoto, journeyPhoto } from '@/lib/journey';
+import type { JourneyPhoto } from '@/components/interactive/journey-scene';
 import { chapterAnchor, storyImages, storyPosition } from '@/lib/story';
 import { mapToursFor } from '@/lib/map-tours';
 import { journeyArrivalAllusions, journeyArrivals, journeyNarratives, journeyWelcome } from '@/lib/journey-narrative';
@@ -31,9 +32,9 @@ export function JourneyIndex({ tours, allTours, contents, filter }: { tours: Row
       <nav className="filter-tabs" aria-label="Loại hành trình">{[['', 'Tất cả'], ['physical', 'Ảnh, âm thanh & bản đồ'], ['digital', 'Hành trình đọc']].map(([value, label]) => <a key={value} aria-current={(filter ?? '') === value ? 'page' : undefined} className={(filter ?? '') === value ? 'active' : ''} href={`/hanh-trinh${value ? `?loai=${value}` : ''}#journey-choose`}>{label}</a>)}</nav>
       {tours.length > 0 && <section className="journey-reading-tours"><div className="journey-section-head"><h2>Đọc một nơi. Hiểu thêm nhiều điều.</h2><p>Các hành trình nối hồ sơ theo chủ đề, dành cho việc khám phá từ xa.</p></div><div className="journey-reading-grid">{tours.map((tour, index) => {
         const entries = (tour.content_ids as string[] ?? []).map(id => contents.find(content => content.id === id)).filter((row): row is Row => Boolean(row));
-        const photo = freshJourneyPhoto(entries, usedPhotos) ?? (entries[0] ? journeyPhoto(entries[0]) : { src: hero.url, alt: hero.alt, context: true });
+        const photo = freshJourneyPhoto(entries, usedPhotos) ?? (entries[0] ? journeyPhoto(entries[0]) : { src: hero.url, alt: hero.alt, credit: '', context: true } as JourneyPhoto);
         return <a className="journey-reading-card" href={`/hanh-trinh/${tour.slug}`} key={tour.id}>
-          <div className="journey-card-photo"><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized={photo.src.startsWith('https:')} /><span>{photo.context ? 'Ảnh bối cảnh' : 'Ảnh tư liệu'}</span></div>
+          <div className="journey-card-photo"><Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 700px) 100vw, 50vw" unoptimized={photo.src.startsWith('https:')} /><span>{photo.label ?? (photo.context ? 'Ảnh bối cảnh' : 'Ảnh tư liệu')}</span></div>
           <div className="journey-card-copy"><span className="journey-eyebrow">Hành trình {String(index + 1).padStart(2, '0')} · {tour.stop_count} điểm dừng</span><h3>{tour.title}</h3><p>{journeyNarratives[String(tour.id)]?.quote ?? tour.description}</p><span className="journey-card-arrow" aria-hidden="true">↗</span></div>
         </a>;
       })}</div></section>}

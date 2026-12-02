@@ -3,7 +3,7 @@ import { ph } from '@/lib/media';
 import { categories } from '@/lib/catalog';
 import type { Row } from '@/lib/static-data';
 import { nfc, topics } from '@/lib/editorial-model';
-import { contextPhoto } from '@/lib/context-photos';
+import { contextLabel, contextLead, contextPhoto } from '@/lib/context-photos';
 
 /** Màu nhận diện cho từng chuyên mục: sông, hoàng hôn, bông súng. */
 export const categoryTone: Record<string, 'river' | 'dusk' | 'lily'> = {
@@ -63,7 +63,7 @@ export function StoryCard({ item: c, preview = false, headingLevel = 3, seen }: 
       {src ? (
         <a className="nb-story-media ph" href={href} tabIndex={-1} aria-hidden="true" style={ph(src)}>
           <Image src={src} alt="" width={800} height={600} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 480px" loading="lazy" style={ctx?.position ? { objectPosition: ctx.position } : undefined} />
-          {ctx && <span className="nb-ctx-badge">Ảnh bối cảnh</span>}
+          {ctx && <span className="nb-ctx-badge" data-kind={ctx.kind}>{contextLabel(ctx)}</span>}
           {isWord && <span className="nb-story-word on-photo">{headword}</span>}
         </a>
       ) : (
@@ -79,7 +79,7 @@ export function StoryCard({ item: c, preview = false, headingLevel = 3, seen }: 
       </div>
       {own
         ? <small className="nb-story-credit">Ảnh: {c.image_author}, {c.image_source_url ? <a href={c.image_source_url} target="_blank" rel="noreferrer">{c.image_license}</a> : c.image_license}</small>
-        : ctx ? <small className="nb-story-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {ctx.author}, <a href={ctx.source_url} target="_blank" rel="noreferrer">{ctx.license_name}</a></small> : null}
+        : ctx ? <small className="nb-story-credit">{contextLead(ctx)}{ctx.author}, <a href={ctx.source_url} target="_blank" rel="noreferrer">{ctx.license_name}</a></small> : null}
     </article>
   );
 }

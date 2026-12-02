@@ -156,7 +156,8 @@ async def check_home_height(browser):
     await scroll_through(page)
     h = await page.evaluate('document.body.scrollHeight')
     await ctx.close()
-    assert h <= 13500, f'trang chủ cao {h}px (> 13500)'
+    # 13500 lúc rút gọn (02/12); +100 cho ảnh đúng hồ sơ thay thẻ chữ (03/12), các mục không thêm khối mới.
+    assert h <= 13600, f'trang chủ cao {h}px (> 13600)'
 
 
 def image_key(src: str) -> str:

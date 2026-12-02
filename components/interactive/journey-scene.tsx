@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from 'react';
 
-export type JourneyPhoto = { src: string; alt: string; credit: string; href?: string; context?: boolean };
+/** `label` thay nhãn mặc định (Ảnh bối cảnh / Ảnh tư liệu), vd Ảnh minh họa cho ảnh đúng loại việc chụp nơi khác. */
+export type JourneyPhoto = { src: string; alt: string; credit: string; href?: string; context?: boolean; label?: string; note?: string };
 
 /** Decode the next photograph first, then dissolve; keep the current image if a request fails. */
 export function JourneyScene({ photo, next }: { photo: JourneyPhoto; next?: JourneyPhoto }) {
@@ -36,6 +37,6 @@ export function JourneyScene({ photo, next }: { photo: JourneyPhoto; next?: Jour
     </div>)}
     <div className="journey-scene-shade" />
     {loadFailed && <p className="journey-image-notice" role="status">Chưa tải được ảnh chặng này; đang giữ khung hình trước.</p>}
-    <p className="journey-credit">{displayed.context && <span>Ảnh bối cảnh · </span>}{displayed.href ? <a href={displayed.href} target="_blank" rel="noreferrer">{displayed.credit} ↗</a> : displayed.credit}</p>
+    <p className="journey-credit">{displayed.context && <span>{displayed.label ?? 'Ảnh bối cảnh'} · </span>}{displayed.href ? <a href={displayed.href} target="_blank" rel="noreferrer">{displayed.credit} ↗</a> : displayed.credit}</p>
   </div>;
 }

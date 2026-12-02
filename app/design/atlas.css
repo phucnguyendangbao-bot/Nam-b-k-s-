@@ -295,3 +295,12 @@ html body .coll-hero-motif { background: var(--c-paper-sunken); box-shadow: inse
   .nx-figure.is-context[data-in] .nx-context img { animation: nx-drift 14s var(--ease-out) both; }
 }
 @keyframes nx-drift { from { transform: scale(1.08) translate3d(1.2%, 0, 0); } to { transform: scale(1) translate3d(0, 0, 0); } }
+
+/* ---------- Ảnh chọn riêng cho hồ sơ (lib/dossier-photos): tư liệu đúng nơi / minh họa nơi khác ---------- */
+.nb-ctx-badge[data-kind="tu-lieu"] { background: rgba(61, 90, 64, .86); }
+.nb-ctx-badge[data-kind="minh-hoa"] { background: rgba(107, 94, 82, .86); }
+.dv-kind[data-kind="tu-lieu"] { background: #E8EEE6; box-shadow: none; color: #3D5A40; }
+.dv-kind[data-kind="minh-hoa"] { background: var(--c-paper-sunken); color: #6B5E52; }
+.nb-story-card.has-context:has(.nb-ctx-badge[data-kind]) .nb-story-media img { filter: none; }
+.nx-section-photo .ph { display: grid; place-items: center; }
+.nx-section-photo .ph img { width: auto; max-width: 100%; height: auto; max-height: 72vh; object-fit: contain; filter: none; }

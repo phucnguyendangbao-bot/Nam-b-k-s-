@@ -12,7 +12,8 @@ import { knowledgeRelated } from '@/lib/knowledge';
 import { siteUrl } from '@/lib/site-url';
 import { chapterAnchor, storyPosition, type StoryImage } from '@/lib/story';
 import { placeImage } from '@/lib/place-photos';
-import { contextPhoto, contextPhotoSet, type ContextPhoto } from '@/lib/context-photos';
+import { contextLabel, contextPhoto, contextPhotoSet, type ContextPhoto } from '@/lib/context-photos';
+import { sectionPhotos, type DossierPhoto } from '@/lib/dossier-photos';
 import { LocatorMap } from './interactive/locator-map';
 import { TabIntoView } from './interactive/tab-into-view';
 import { DossierFestivals } from './festivals';
@@ -111,8 +112,8 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
           const cp = contextPhoto(String(allItems[0].id), allItems[0].category);
           return (
             <figure className="coll-hero-photo">
-              <span className="ph" style={ph(cp.url)}><Image src={cp.url} alt={cp.alt} width={960} height={720} priority quality={85} sizes="(max-width: 900px) 100vw, 44vw" style={cp.position ? { objectPosition: cp.position } : undefined} /><span className="nb-ctx-badge">Ảnh bối cảnh</span></span>
-              <figcaption>Ảnh bối cảnh, không chụp riêng cho chuyên mục: {cp.caption} {cp.author}, <a href={cp.source_url} target="_blank" rel="noreferrer">{cp.license_name}</a></figcaption>
+              <span className="ph" style={ph(cp.url)}><Image src={cp.url} alt={cp.alt} width={960} height={720} priority quality={85} sizes="(max-width: 900px) 100vw, 44vw" style={cp.position ? { objectPosition: cp.position } : undefined} /><span className="nb-ctx-badge" data-kind={cp.kind}>{contextLabel(cp)}</span></span>
+              <figcaption>{cp.kind ? <>Ảnh trong hồ sơ <a href={`/ho-so/${allItems[0].slug}`}>{nfc(allItems[0].title)}</a>: </> : 'Ảnh bối cảnh, không chụp riêng cho chuyên mục: '}{cp.caption} {cp.author}, <a href={cp.source_url} target="_blank" rel="noreferrer">{cp.license_name}</a></figcaption>
             </figure>
           );
         })() : <div className="coll-hero-motif" aria-hidden="true"><Motif kind={collection.motif} /></div>}
@@ -164,7 +165,7 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
       {featured && (
         <article className={`coll-feature tone-${tone}`}>
           <a className={`coll-feature-media ${featured.image_url ? 'ph' : ''}`} href={`/ho-so/${featured.slug}`} tabIndex={-1} aria-hidden="true" style={ph(featured.image_url)}>
-            {featured.image_url ? <Image src={featured.image_url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /> : <><Image src={contextPhoto(String(featured.id), featured.category).url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /><span className="nb-ctx-badge">Ảnh bối cảnh</span></>}
+            {featured.image_url ? <Image src={featured.image_url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /> : (() => { const fp = contextPhoto(String(featured.id), featured.category); return <><Image src={fp.url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /><span className="nb-ctx-badge" data-kind={fp.kind}>{contextLabel(fp)}</span></>; })()}
           </a>
           <div className="coll-feature-body">
             <p className="coll-sub">Nên đọc trước</p>
@@ -203,6 +204,20 @@ function storyMedia(img: StoryImage, id: string): Row {
     license_name: img.license_name, license_url: img.license_url, modifications: img.modifications, attribution: img.attribution };
 }
 
+/** Ảnh chọn riêng cho một mục (lib/dossier-photos): ảnh tư liệu đúng nơi, hoặc ảnh minh họa có ghi nơi chụp. */
+function SectionFigure({ img }: { img: DossierPhoto }) {
+  return (
+    <figure className="nx-context nx-section-photo">
+      <div className="ph" style={ph(img.url)}>
+        <Image src={img.url} alt={img.alt} width={img.width} height={img.height} quality={75} sizes="(max-width: 900px) 100vw, 760px" style={{ aspectRatio: `${img.width} / ${img.height}`, ...(img.position ? { objectPosition: img.position } : {}) }} />
+        <span className="nb-ctx-badge" data-kind={img.kind}>{contextLabel(img)}</span>
+      </div>
+      {/* Chú thích đã nói ảnh là gì, chụp ở đâu; nhãn trên ảnh nói loại ảnh. Ghi công chỉ còn tác giả và giấy phép. */}
+      <figcaption>{img.caption} <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span></figcaption>
+    </figure>
+  );
+}
+
 /** Ảnh bối cảnh xen giữa các mục: ảnh thật có giấy phép, nói rõ không chụp riêng cho hồ sơ. */
 function ContextFigure({ img }: { img: ContextPhoto }) {
   return (
@@ -235,11 +250,19 @@ function DossierVisual({ title, area, loc, img, hasGallery }: { title: string; a
         <div className="ph" style={ph(img.url)}>
           <Image src={img.url} alt={img.alt} width={1600} height={1067} priority quality={85} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
         </div>
-        <figcaption>
-          <span className="dv-kind">Ảnh bối cảnh{img.chapter ? ` · Chương ${img.chapter.n} ${img.chapter.name}` : ''}</span>
-          Không chụp riêng cho hồ sơ này; hồ sơ chưa có ảnh đúng nội dung được cấp quyền. Ảnh: {img.caption}{' '}
-          <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
-        </figcaption>
+        {img.kind ? (
+          <figcaption>
+            <span className="dv-kind" data-kind={img.kind}>{contextLabel(img)}{img.kind === 'minh-hoa' && img.place ? ` · ${img.place}` : ''}</span>
+            {img.caption}{' '}
+            <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
+          </figcaption>
+        ) : (
+          <figcaption>
+            <span className="dv-kind">Ảnh bối cảnh{img.chapter ? ` · Chương ${img.chapter.n} ${img.chapter.name}` : ''}</span>
+            Không chụp riêng cho hồ sơ này; hồ sơ chưa có ảnh đúng nội dung được cấp quyền. Ảnh: {img.caption}{' '}
+            <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
+          </figcaption>
+        )}
       </figure>
     </div>
   );
@@ -368,8 +391,12 @@ export function DossierView({ article: c, citations, media, dialect, related, to
   const minutes = Math.max(1, Math.round(words / 200));
   // Ảnh tư liệu xen giữa các mục thay vì dồn cuối bài; bài không chia mục thì giữ khối "Hình ảnh" như cũ.
   // Thân bài dài mà ít ảnh tư liệu: xen thêm ảnh bối cảnh (có nhãn), khoảng hai mục một ảnh, tối đa 4, không lặp ảnh trên trang.
-  const onPage = new Set<string>([...images.map(m => String(m.url)), ...(visual ? [contextPhoto(String(c.id), c.category).url] : [])]);
-  const extra = preview || sections.length < 3 ? [] : contextPhotoSet(String(c.id), c.category, Math.min(4, Math.ceil(sections.length / 2)) - gallery.length, onPage);
+  // Ảnh chọn riêng cho từng mục (đúng nội dung). Hồ sơ đã có ảnh chọn riêng thì không chèn thêm ảnh bối cảnh chung của chương.
+  const secPhotos = preview ? new Map<number, DossierPhoto>() : sectionPhotos(String(c.id), sections.map(x => x.heading));
+  const opener = visual ? contextPhoto(String(c.id), c.category) : null;
+  const curated = secPhotos.size > 0 || Boolean(opener?.kind);
+  const onPage = new Set<string>([...images.map(m => String(m.url)), ...(opener ? [opener.url] : []), ...[...secPhotos.values()].map(p => p.url)]);
+  const extra = preview || curated || sections.length < 3 ? [] : contextPhotoSet(String(c.id), c.category, Math.min(4, Math.ceil(sections.length / 2)) - gallery.length, onPage);
   const slots = sections.length > 1 ? interleave(sections.length, gallery.length + extra.length) : new Map<number, number[]>();
   const inline = slots.size > 0;
   const firstSlot = inline ? Math.min(...slots.keys()) : -1;
@@ -427,7 +454,7 @@ export function DossierView({ article: c, citations, media, dialect, related, to
         )}
       </header>
       {cover && <div className="nb-dossier-cover nx-cover"><DocumentaryImage media={cover} eager /></div>}
-      {visual && <DossierVisual title={nfc(c.title)} area={c.historical_area} loc={loc} img={contextPhoto(String(c.id), c.category)} hasGallery={images.length > 0} />}
+      {opener && <DossierVisual title={nfc(c.title)} area={c.historical_area} loc={loc} img={opener} hasGallery={images.length > 0} />}
       <div className="dossier-layout">
         <article className="dossier-main">
           <div className="dossier-lead">
@@ -480,6 +507,11 @@ export function DossierView({ article: c, citations, media, dialect, related, to
                     : <span key={sid} className="jr-cite is-missing" title="Mã nguồn này chưa có trong danh sách nguồn"><span>Nguồn chưa khớp</span><small>{sid}</small></span>; })}
                 </p>
               </section>
+              {secPhotos.get(i) && (
+                <div className="nx-figure is-context" data-nx key={`sec-${i}`}>
+                  <SectionFigure img={secPhotos.get(i)!} />
+                </div>
+              )}
               {(slots.get(i) ?? []).map(k => k < gallery.length ? (
                 <div className="nx-figure" data-nx key={gallery[k].id} id={i === firstSlot && k === slots.get(i)![0] ? 'hinh-anh' : undefined}>
                   <DocumentaryImage media={gallery[k]} />

@@ -12,7 +12,7 @@ import { heritagePlaces } from '@/lib/heritage-places';
 import { knowledgeCounts } from '@/lib/knowledge';
 import { ensureSeed, publicContents, publicWords, type Row } from '@/lib/static-data';
 import { chapterAnchor, chapters, storyImages, type StoryImage } from '@/lib/story';
-import { freshContextPhoto, type ContextPhoto } from '@/lib/context-photos';
+import { contextLabel, contextLead, freshContextPhoto, type ContextPhoto } from '@/lib/context-photos';
 import { Track } from '@/components/interactive/track';
 import { CountUp } from '@/components/interactive/count-up';
 import { StoryRiver } from '@/components/interactive/story-river';
@@ -304,7 +304,7 @@ function ChapterEntry({ row: r, label, image, ctx }: { row: Row; label: string; 
       {img && (
         <a className="ch-entry-media ph" href={`/ho-so/${r.slug}`} tabIndex={-1} aria-hidden="true" style={ph(img)}>
           <Image src={img} alt="" width={720} height={480} sizes="(max-width: 560px) 100vw, (max-width: 1100px) 50vw, 600px" style={ctx?.position ? { objectPosition: ctx.position } : undefined} />
-          {ctx && <span className="nb-ctx-badge">Ảnh bối cảnh</span>}
+          {ctx && <span className="nb-ctx-badge" data-kind={ctx.kind}>{contextLabel(ctx)}</span>}
         </a>
       )}
       <div className="ch-entry-body">
@@ -312,7 +312,7 @@ function ChapterEntry({ row: r, label, image, ctx }: { row: Row; label: string; 
         <h3><a href={`/ho-so/${r.slug}`}>{nfc(r.title)}</a></h3>
         <p className="ch-entry-sum">{r.summary}</p>
         {img && !ctx && <small className="ch-entry-credit">Ảnh: {credit(r)}</small>}
-        {ctx && <small className="ch-entry-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {ctx.author}, {ctx.license_name}</small>}
+        {ctx && <small className="ch-entry-credit">{contextLead(ctx)}{ctx.author}, {ctx.license_name}</small>}
       </div>
     </li>
   );

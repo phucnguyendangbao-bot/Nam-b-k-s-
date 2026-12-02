@@ -107,8 +107,8 @@ export function JourneyReader({ slug, title, description, closing, epigraph, sto
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src={stop.photo.src} alt={stop.photo.alt} loading="lazy" decoding="async" />
           <figcaption>
-            <span className="jr-photo-kind">{stop.photo.context ? 'Ảnh bối cảnh' : 'Ảnh tư liệu'}</span>
-            {stop.photo.context ? 'Ảnh của chương, không chụp tại điểm này. ' : ''}{stop.photo.href ? <a href={stop.photo.href} target="_blank" rel="noreferrer">{stop.photo.credit}</a> : stop.photo.credit}
+            <span className="jr-photo-kind">{stop.photo.label ?? (stop.photo.context ? 'Ảnh bối cảnh' : 'Ảnh tư liệu')}</span>
+            {stop.photo.context ? stop.photo.note ?? 'Ảnh của chương, không chụp tại điểm này. ' : ''}{stop.photo.href ? <a href={stop.photo.href} target="_blank" rel="noreferrer">{stop.photo.credit}</a> : stop.photo.credit}
           </figcaption>
         </figure>}
         <p className="jr-summary">{stop.summary}</p>

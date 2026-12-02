@@ -3,6 +3,7 @@ import { legCoords, mapTours, type MapTour } from './map-tours';
 import type { Row } from './static-data';
 import type { ReleaseLocation } from './release-model';
 import { placePhotos } from './place-photos';
+import { dossierCover } from './dossier-photos';
 
 /**
  * Điểm di sản trên bản đồ: gom điểm dừng của tour bản đồ và hồ sơ đã đối chiếu tọa độ.
@@ -46,7 +47,9 @@ export type PlaceTour = { slug: string; title: string; draft: boolean; stopIds: 
 
 const dossierPhoto = (d: Row): HeritagePlace['image'] => d.image_url
   ? { src: String(d.image_url), credit: [d.image_author, d.image_license].filter(Boolean).join(' · ') }
-  : placePhotos[String(d.slug)] && { src: placePhotos[String(d.slug)].src, credit: placePhotos[String(d.slug)].credit, href: placePhotos[String(d.slug)].href };
+  : placePhotos[String(d.slug)] ? { src: placePhotos[String(d.slug)].src, credit: placePhotos[String(d.slug)].credit, href: placePhotos[String(d.slug)].href }
+  // Ảnh chọn riêng cho hồ sơ chỉ lên ghim bản đồ khi là ảnh tư liệu chụp đúng nơi.
+  : (() => { const p = dossierCover(String(d.id)); return p?.kind === 'tu-lieu' ? { src: p.url, credit: `${p.author} · ${p.license_name}`, href: p.source_url } : undefined; })();
 
 export function heritagePlaces(dossiers: Row[] = []): { places: HeritagePlace[]; tours: PlaceTour[] } {
   const bySlug = new Map(dossiers.map(d => [String(d.slug), d]));
