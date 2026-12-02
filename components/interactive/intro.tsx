@@ -1,101 +1,125 @@
 'use client';
-import { useEffect, type CSSProperties } from 'react';
-import Image from 'next/image';
-import { storyImages, type StoryImage } from '@/lib/story';
+import { useEffect, useRef, useState } from 'react';
 
 /**
- * Màn mở đầu của trang chủ, chỉ hiện lần đầu mỗi phiên.
- * Một đoạn clip chừng bảy giây dựng từ ảnh thật (19/11/2026): năm cảnh nối nhau bằng nhát cắt lướt ngang, mỗi cảnh
- * máy trôi chậm (đẩy, kéo, lia) như quay phim, có khung điện ảnh trên dưới. Thứ tự đi theo câu chuyện sáu chương:
- * sông Hậu nhìn từ vũ trụ (Nước) → chợ nổi Cái Răng (Bến sông) → nhà cổ Bình Thủy (Nếp nhà) → chùa Dơi (Mùa hội)
- * → rạch dừa nước Mỹ Tho, nơi tên “Nam Bộ Ký Sự” hiện ra như nét bút; rồi màn kéo lên để lộ cũng tấm ảnh ấy ở trang chủ.
- * Ảnh là ảnh chương đã có giấy phép (lib/story.ts), mỗi cảnh ghi công ở góc. Nhịp thời gian nằm trong scenes.css (mục 12).
+ * Màn mở đầu của trang chủ, chỉ hiện lần đầu mỗi phiên: một video ngắn (2/12/2026).
+ * Video dựng bằng Remotion từ ảnh thật đã có giấy phép của site (mã nguồn: video/intro/), 12,6 giây:
+ * sáu cảnh theo sáu chương, mỗi cảnh một lời dẫn là tên chương trên web, nối nhau bằng nhát hòa tan mềm,
+ * máy trôi chậm như phim tài liệu; cảnh cuối về rạch dừa nước Mỹ Tho với tên “Nam Bộ Ký Sự”, khung cuối
+ * trùng với ảnh mở đầu trang chủ nên khi màn kéo lên, trang chủ nối tiếp không vấp.
+ * Nhạc nền tổng hợp bằng code (thang ngũ cung, tiếng gảy kiểu đàn tranh, không dùng nhạc có bản quyền).
  *
- * Bật hay không do một đoạn script nhỏ trong <head> quyết định trước khi trang vẽ (layout.tsx, INTRO_GATE):
- * chỉ ở trang chủ, chưa xem trong phiên này, không có #mục trên địa chỉ, không bật giảm chuyển động. `?intro=1` để xem lại.
- * Màn tự kéo lên bằng CSS (scenes.css), nên dù JS của React lỗi thì màn vẫn tự mất. JS ở đây chỉ để bỏ qua sớm:
- * bấm, chạm, cuộn hoặc nhấn phím bất kỳ.
+ * Trình duyệt không cho tự phát tiếng: video chạy im lặng, có nút bật tiếng. Màn hình dọc nhận bản dọc.
+ * Video chỉ được tải khi màn mở đầu thật sự hiện. Không chạy được (lỗi, mạng chậm quá 3,5 giây) thì bỏ qua luôn.
+ * Bật hay không do INTRO_GATE trong <head> quyết định trước khi trang vẽ: chỉ ở trang chủ, chưa xem trong phiên,
+ * không có #mục trên địa chỉ, không bật giảm chuyển động. `?intro=1` để xem lại.
+ * Nếu JS hỏng, CSS tự kéo màn lên sau 14 giây (scenes.css, mục 1).
  */
 export const INTRO_GATE = "try{var d=document.documentElement,f=/[?&]intro=1(&|$)/.test(location.search);if(location.pathname==='/'&&(f||(!location.hash&&!sessionStorage.getItem('nbks-intro')&&!matchMedia('(prefers-reduced-motion: reduce)').matches))){d.classList.add('intro-on');sessionStorage.setItem('nbks-intro','1')}}catch(e){}";
 
-const photo = storyImages.prologue;
-/** Cảnh của clip: ảnh, nhãn chương, thời điểm bắt đầu (giây) và chuyển động máy (tỉ lệ, dịch ngang đầu → cuối). */
-const SHOTS: { img: StoryImage; label: string; at: number; s: [number, number]; x: [string, string] }[] = [
-  { img: storyImages.nuoc, label: 'Chương 1 · Nước', at: 0, s: [1.32, 1.08], x: ['0%', '0%'] },
-  { img: storyImages.ben, label: 'Chương 3 · Bến sông', at: 1.25, s: [1.12, 1.12], x: ['3%', '-3%'] },
-  { img: storyImages.nha, label: 'Chương 4 · Nếp nhà', at: 2.5, s: [1.2, 1.04], x: ['0%', '0%'] },
-  { img: storyImages.hoi, label: 'Chương 5 · Mùa hội', at: 3.75, s: [1.1, 1.1], x: ['-3%', '3%'] },
-  { img: photo, label: '', at: 5, s: [1.16, 1.02], x: ['0%', '0%'] },
-];
+const SRC = { wide: '/media/intro/intro-720.mp4', tall: '/media/intro/intro-portrait-720.mp4' };
+const POSTER = { wide: '/media/intro/poster.jpg', tall: '/media/intro/poster-portrait.jpg' };
 
-export function Intro({ total = 0 }: { total?: number }) {
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
+export function Intro(_props: { total?: number }) {
+  const video = useRef<HTMLVideoElement>(null);
+  const bar = useRef<HTMLElement>(null);
+  const [muted, setMuted] = useState(true);
+  const [ready, setReady] = useState(false);
+
   useEffect(() => {
     const root = document.documentElement;
-    if (!root.classList.contains('intro-on')) return;
     const el = document.querySelector<HTMLElement>('.intro');
-    if (!el) return;
-    // Số hồ sơ đếm từ 0 lên trong lúc màn chạy (như màn tải của Tinkeroll, The Aviator).
-    const num = el.querySelector<HTMLElement>('.intro-count b');
-    const target = Number(num?.dataset.to ?? 0);
-    const t0 = performance.now();
-    let cRaf = 0;
-    const tick = (now: number) => {
-      const k = Math.min(1, (now - t0 - 300) / 6000);
-      if (num) num.textContent = String(Math.round(target * (k < 0 ? 0 : 1 - Math.pow(1 - k, 3))));
-      if (k < 1) cRaf = requestAnimationFrame(tick);
-    };
-    cRaf = requestAnimationFrame(tick);
+    const v = video.current;
+    if (!root.classList.contains('intro-on') || !el || !v) return;
+    const tall = matchMedia('(orientation: portrait)').matches;
+    const url = tall ? SRC.tall : SRC.wide;
+    v.poster = tall ? POSTER.tall : POSTER.wide;
+    if (!v.src.endsWith(url)) v.src = url;
+    v.muted = true;
+
     let lifting = false;
-    const done = () => { root.classList.add('intro-done'); off(); };
+    let disposed = false;
+    let raf = 0;
     const skip = () => {
-      if (lifting) return;
+      if (lifting || disposed) return;
       lifting = true;
       root.classList.add('intro-skip');
+      // Hạ dần tiếng trong lúc màn kéo lên thay vì cắt phựt.
+      const start = v.volume;
+      const t0 = performance.now();
+      const fadeOut = (now: number) => {
+        const k = Math.min(1, (now - t0) / 700);
+        v.volume = start * (1 - k);
+        if (k < 1) requestAnimationFrame(fadeOut); else v.pause();
+      };
+      requestAnimationFrame(fadeOut);
     };
-    const onKey = (e: KeyboardEvent) => { if (!e.metaKey && !e.ctrlKey && !e.altKey) skip(); };
-    const onAnimStart = (e: AnimationEvent) => { if (e.target === el && e.animationName.startsWith('intro-lift')) lifting = true; };
+    const done = () => { root.classList.add('intro-done'); v.pause(); v.removeAttribute('src'); v.load(); off(); };
+    const tick = () => {
+      if (bar.current && v.duration) bar.current.style.transform = `scaleX(${v.currentTime / v.duration})`;
+      raf = requestAnimationFrame(tick);
+    };
+    const onPlaying = () => { setReady(true); window.clearTimeout(slow); if (!raf) raf = requestAnimationFrame(tick); };
+    const onKey = (e: KeyboardEvent) => { if (['Escape', 'Enter', ' ', 'ArrowDown', 'PageDown'].includes(e.key)) skip(); };
     const onAnimEnd = (e: AnimationEvent) => { if (e.target === el && e.animationName.startsWith('intro-lift')) done(); };
     const opts = { passive: true } as const;
-    window.addEventListener('pointerdown', skip, opts);
+
+    v.addEventListener('playing', onPlaying);
+    v.addEventListener('ended', skip);
+    v.addEventListener('error', skip);
     window.addEventListener('wheel', skip, opts);
     window.addEventListener('touchmove', skip, opts);
     window.addEventListener('keydown', onKey);
-    el.addEventListener('animationstart', onAnimStart);
     el.addEventListener('animationend', onAnimEnd);
-    // Phòng khi sự kiện kết thúc không tới (tab nền, trình duyệt bỏ animation): dọn sau 9,5 giây.
-    const t = window.setTimeout(done, 9500);
+    // Lỗi phát thật (không phải lời gọi play bị ngắt vì nạp lại) thì vào thẳng trang chủ.
+    v.play().catch((e: DOMException) => { if (e?.name !== 'AbortError') skip(); });
+    // Mạng chậm: chưa phát được sau 3,5 giây thì vào thẳng trang chủ.
+    const slow = window.setTimeout(() => { if (v.currentTime === 0) skip(); }, 3500);
+    // Phòng khi sự kiện không tới (tab nền...): dọn sau 16 giây.
+    const safety = window.setTimeout(done, 16000);
+
     function off() {
-      window.removeEventListener('pointerdown', skip);
+      disposed = true;
+      v!.removeEventListener('playing', onPlaying);
+      v!.removeEventListener('ended', skip);
+      v!.removeEventListener('error', skip);
       window.removeEventListener('wheel', skip);
       window.removeEventListener('touchmove', skip);
       window.removeEventListener('keydown', onKey);
-      el!.removeEventListener('animationstart', onAnimStart);
       el!.removeEventListener('animationend', onAnimEnd);
-      window.clearTimeout(t);
-      if (cRaf) cancelAnimationFrame(cRaf);
+      window.clearTimeout(slow);
+      window.clearTimeout(safety);
+      if (raf) cancelAnimationFrame(raf);
     }
     return off;
   }, []);
 
+  const toggleSound = () => {
+    const v = video.current;
+    if (!v) return;
+    v.muted = !v.muted;
+    if (!v.muted) v.volume = 1;
+    setMuted(v.muted);
+  };
+  const skipNow = () => {
+    video.current?.dispatchEvent(new Event('ended'));
+  };
+
   return (
-    <div className="intro" aria-hidden="true">
-      {SHOTS.map((sh, i) => (
-        <div className={`intro-shot${i === SHOTS.length - 1 ? ' is-last' : ''}`} key={sh.img.url}
-          style={{ '--at': `${sh.at}s`, '--s0': sh.s[0], '--s1': sh.s[1], '--x0': sh.x[0], '--x1': sh.x[1] } as CSSProperties}>
-          <Image src={sh.img.url} alt="" fill sizes="100vw" quality={i === SHOTS.length - 1 ? 85 : 70} style={{ objectPosition: sh.img.position }} />
-          {sh.label && <p className="intro-cap">{sh.label}</p>}
-          <p className="intro-credit">Ảnh: {sh.img.author}, {sh.img.license_name}</p>
-        </div>
-      ))}
-      <div className="intro-bars" />
-      <div className="intro-sky" />
-      <div className="intro-dawn" />
-      <div className="intro-copy">
-        <p className="intro-title"><span>Nam Bộ Ký Sự</span></p>
-        <p className="intro-tag"><span>Một vùng đất</span><i>·</i><span>Ngàn câu chuyện</span><i>·</i><span>Muôn hành trình</span></p>
+    <div className="intro" role="dialog" aria-label="Phim mở đầu Nam Bộ Ký Sự">
+      <video ref={video} className="intro-video" playsInline muted preload="auto" aria-hidden="true" disablePictureInPicture />
+      <div className={`intro-ui${ready ? ' is-ready' : ''}`}>
+        <button type="button" className="intro-btn" onClick={toggleSound} aria-pressed={!muted}>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+            {muted ? <path d="M16 9.5l5 5M21 9.5l-5 5" /> : <path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" />}
+          </svg>
+          {muted ? 'Bật tiếng' : 'Tắt tiếng'}
+        </button>
+        <button type="button" className="intro-btn" onClick={skipNow}>Bỏ qua <span aria-hidden="true">›</span></button>
       </div>
-      {total > 0 && <p className="intro-count"><b data-to={total}>0</b><small>hồ sơ đã kiểm chứng</small><i /></p>}
-      <p className="intro-hint">Chạm hoặc nhấn phím để bỏ qua</p>
+      <i className="intro-progress" ref={bar} aria-hidden="true" />
     </div>
   );
 }

@@ -12,74 +12,34 @@
 
 /* ---------- 1. Màn mở đầu ---------- */
 .intro { display: none; }
+/* Phim mở đầu (2/12/2026): video toàn màn hình, hai nút nhỏ, vạch tiến độ. Màn kéo lên khi phim hết hoặc khi bỏ qua.
+   Nếu JS hỏng, CSS tự kéo màn lên sau 14 giây. */
 .intro-on .intro {
-  position: fixed; inset: 0; z-index: 1000; display: grid; grid-template-rows: 1fr; overflow: hidden;
-  color: #F6F1E6; background: #0B1528; cursor: pointer; user-select: none;
-  animation: intro-lift 900ms var(--ease-scene) 6.7s both;
+  display: block; position: fixed; inset: 0; z-index: 1000; overflow: hidden; background: #04070C; color: #F6F1E6;
+  animation: intro-lift 900ms var(--ease-scene) 14s both;
 }
-.intro-skip .intro { animation: intro-lift-b var(--d-reveal) var(--ease-scene) both; }
+.intro-skip .intro { animation: intro-lift-b 900ms var(--ease-scene) both; }
 .intro-done .intro { display: none; }
 @keyframes intro-lift { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
 @keyframes intro-lift-b { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); visibility: hidden; } }
-
-/* Ảnh: xem mục 12 (clip nhiều cảnh). */
-.intro-sky, .intro-dawn { position: absolute; inset: 0; z-index: -2; }
-.intro-sky { opacity: 0; background: linear-gradient(180deg, rgba(11, 21, 40, .78) 0%, rgba(11, 21, 40, .4) 45%, rgba(11, 21, 40, .72) 100%); animation: intro-fade 900ms var(--ease) 4.9s forwards; }
-.intro-dawn {
-  z-index: -1; opacity: 0;
-  background: radial-gradient(70% 45% at 50% 100%, rgba(243, 201, 105, .42) 0%, rgba(224, 90, 58, .2) 45%, rgba(224, 90, 58, 0) 75%);
-  animation: intro-fade 1600ms var(--ease) 5.1s forwards;
-}
-@keyframes intro-fade { to { opacity: 1; } }
-
-/* Tên web viết ra như nét bút, một nét vàng kéo theo bên dưới; ba nhịp lời đề từ hiện nối nhau. */
-.intro-copy { align-self: center; display: grid; justify-items: center; gap: clamp(.75rem, 2vh, 1.25rem); padding: 0 var(--gutter); margin-top: -8vh; text-align: center; }
-.intro-title { position: relative; font-family: var(--f-script, var(--f-display)); font-weight: 700; font-size: clamp(3rem, 1.6rem + 7vw, 7.5rem); line-height: 1.15; letter-spacing: 0; color: #F6F1E6; text-shadow: 0 2px 30px rgba(11, 21, 40, .35); }
-.intro-title span { display: block; padding: .05em .12em .18em; clip-path: inset(-30% 100% -40% -6%); animation: intro-write var(--d-scene) var(--ease) 5.25s forwards; }
-.intro-title::after { content: ''; position: absolute; left: 18%; right: 18%; bottom: .06em; height: 2px; border-radius: 2px; background: linear-gradient(90deg, rgba(243, 201, 105, 0), #F3C969 20%, #F3C969 80%, rgba(243, 201, 105, 0)); transform-origin: 0 50%; scale: 0 1; animation: intro-line var(--d-reveal) var(--ease-out) 6.0s forwards; }
-@keyframes intro-write { to { clip-path: inset(-30% -6% -40% -6%); } }
-@keyframes intro-line { to { scale: 1 1; } }
-.intro-tag { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: .35rem .9rem; font-family: var(--f-ui); font-size: clamp(.7rem, .62rem + .3vw, .875rem); font-weight: 600; letter-spacing: .22em; text-transform: uppercase; color: rgba(246, 241, 230, .82); }
-.intro-tag > * { opacity: 0; translate: 0 10px; animation: intro-rise var(--d-reveal) var(--ease-out) forwards; }
-.intro-tag > :nth-child(1) { animation-delay: 6.0s; }
-.intro-tag > :nth-child(2) { animation-delay: 6.08s; }
-.intro-tag > :nth-child(3) { animation-delay: 6.14s; }
-.intro-tag > :nth-child(4) { animation-delay: 6.22s; }
-.intro-tag > :nth-child(5) { animation-delay: 6.3s; }
-.intro-tag i { font-style: normal; color: #F3C969; }
-@keyframes intro-rise { to { opacity: 1; translate: 0 0; } }
-
-/* Cảnh sông: mặt trời lên khỏi nước, sông tự vẽ, dừa nước hai bờ, ghe chạy theo dòng (SMIL, xem intro.tsx). */
-.intro-scene { display: block; width: 100%; height: clamp(220px, 42vh, 440px); }
-.intro-sun { fill: #F7D27A; }
-.intro-sun, .intro-sun-glow { transform-box: fill-box; transform-origin: 50% 50%; translate: 0 34px; animation: intro-sunrise 2800ms var(--ease-out) 200ms forwards; }
-.intro-sun-glow { opacity: 0; animation-name: intro-sunrise, intro-fade; animation-duration: 2800ms, var(--d-scene); animation-delay: 200ms, 400ms; animation-timing-function: var(--ease-out), var(--ease-out); animation-fill-mode: forwards, forwards; }
-@keyframes intro-sunrise { to { translate: 0 -26px; } }
-.intro-river { fill: none; stroke: #F3C969; stroke-width: 2.2; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: intro-draw var(--d-scene) var(--ease) 150ms forwards; }
-.intro-river.back { stroke: rgba(243, 201, 105, .35); stroke-width: 1.2; stroke-dasharray: 3 9; stroke-dashoffset: 0; opacity: 0; animation: intro-fade var(--d-scene) var(--ease-out) 700ms forwards; }
-@keyframes intro-draw { to { stroke-dashoffset: 0; } }
-.intro-dua { fill: none; stroke: #0B1528; stroke-width: 3; stroke-linecap: round; opacity: 0; animation: intro-fade var(--d-scene) var(--ease-out) 300ms forwards; }
-.intro-dua .leaf { stroke-width: 2; }
-.intro-ghe .hull { fill: #0B1528; }
-.intro-ghe .mui { fill: #F3C969; opacity: .9; }
-.intro-ghe .hat { fill: #F3C969; }
-.intro-ghe .rib { fill: none; stroke: #0B1528; stroke-width: .8; opacity: .5; }
-.intro-ghe .oar { fill: none; stroke: #0B1528; stroke-width: 1.6; stroke-linecap: round; }
-.intro-ghe { transform: scale(1.7); }
-.intro-ghe-bob { animation: intro-bob 2.4s ease-in-out infinite; }
-@media (max-width: 700px) { .intro-ghe { transform: scale(1.15); } }
-@media (min-width: 701px) { .intro-dua.m { display: none; } }
-@keyframes intro-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.5px; } }
-
-.intro-hint { position: absolute; right: var(--gutter); bottom: clamp(.75rem, 2.5vh, 1.5rem); font-family: var(--f-ui); font-size: 11px; font-weight: 500; letter-spacing: .06em; color: rgba(246, 241, 230, .7); opacity: 0; animation: intro-fade var(--d-reveal) var(--ease-out) 1.1s forwards; }
+.intro-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 42% 50%; background: #04070C; }
+.intro-ui { position: absolute; right: var(--gutter); bottom: clamp(1rem, 3.5vh, 2rem); z-index: 2; display: flex; gap: 10px; opacity: 0; transition: opacity 600ms var(--ease-out) 400ms; }
+.intro-ui.is-ready { opacity: 1; }
+.intro-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 8px 16px; border: 1px solid rgba(246, 241, 230, .35); border-radius: 999px;
+  background: rgba(4, 7, 12, .45); color: #F6F1E6; font-family: var(--f-ui); font-size: 13px; font-weight: 600; letter-spacing: .01em; cursor: pointer;
+  transition: background-color var(--d-hover), border-color var(--d-hover); }
+.intro-btn:hover { background: rgba(4, 7, 12, .7); border-color: rgba(246, 241, 230, .7); }
+.intro-btn:focus-visible { outline: 2px solid #F3C969; outline-offset: 3px; }
+.intro-btn[aria-pressed='true'] { border-color: #F3C969; color: #F3C969; }
+.intro-progress { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; z-index: 2; display: block; background: #F3C969; transform-origin: 0 50%; transform: scaleX(0); }
+@media (orientation: portrait) { .intro-video { object-position: 50% 50%; } }
+@media (max-width: 700px) { .intro-ui { left: var(--gutter); right: var(--gutter); justify-content: space-between; } }
 
 /* ---------- 2. Ảnh mở đầu thức dậy sau màn mở đầu: từ màu ảnh cũ sang màu thật ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .intro-on .hx-image { animation: hx-wake var(--d-scene) var(--ease-out) 6.8s both; }
-  .intro-on .hx-inner > * { animation-delay: calc(3.4s + var(--i, 0) * var(--stagger)); }
-  .intro-on .hx-eyebrow::before { animation-delay: calc(3.4s + var(--stagger) * 2); }
-  .intro-on .sh { animation: sh-drop var(--d-reveal) var(--ease-out) 7.1s both; }
-  /* Bỏ qua sớm: đổi tên animation để chạy lại từ đầu, ngay sau khi màn kéo lên. */
+  /* Trong lúc phim chạy, ảnh mở đầu và đầu trang đứng chờ; khi phim hết hoặc bỏ qua (intro-skip) mới thức dậy. */
+  .intro-on:not(.intro-skip) :is(.hx-image, .hx-inner > *, .hx-eyebrow::before, .sh) { animation-play-state: paused; }
+  /* Phim hết hoặc bỏ qua: đổi tên animation để chạy lại từ đầu, ngay sau khi màn kéo lên. */
   .intro-on.intro-skip .hx-image { animation-name: hx-wake-b; animation-delay: .4s; }
   .intro-on.intro-skip .hx-inner > * { animation-name: hx-rise-b; animation-delay: calc(.7s + var(--i, 0) * var(--stagger)); }
   .intro-on.intro-skip .hx-eyebrow::before { animation-name: hx-line-b; animation-delay: calc(.7s + var(--stagger) * 2); }
@@ -232,14 +192,6 @@
 .sn-menu { width: min(50rem, calc(100vw - 2rem)); }
 .sn-menu ul { grid-template-columns: repeat(3, 1fr); }
 
-/* ---------- 10. Màn mở đầu: số đếm hồ sơ chạy lên như màn tải của Tinkeroll và The Aviator ---------- */
-.intro-count { position: absolute; left: var(--gutter); bottom: clamp(.75rem, 2.5vh, 1.5rem); display: grid; gap: 2px; font-family: var(--f-ui); color: rgba(246, 241, 230, .85); opacity: 0; animation: intro-fade var(--d-reveal) var(--ease-out) 250ms forwards; }
-.intro-count b { font-family: var(--f-display); font-weight: 600; font-size: clamp(2rem, 1.4rem + 2vw, 3.25rem); line-height: 1; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
-.intro-count small { font-size: 11px; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; }
-.intro-count i { display: block; width: clamp(8rem, 18vw, 16rem); height: 1px; margin-top: 8px; background: rgba(246, 241, 230, .25); overflow: hidden; }
-.intro-count i::after { content: ''; display: block; height: 100%; background: #F3C969; transform-origin: 0 50%; scale: 0 1; animation: intro-line 6200ms linear 300ms forwards; }
-@media (max-width: 700px) { .intro-count { display: none; } }
-
 /* 11. Sợi dây nối hồ sơ: nhãn nơi/thời/người ở đầu bài và khối "Hồ sơ này nối với" ở cuối bài. */
 .dossier-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: var(--s-4); }
 .dossier-tags .tag { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px 4px 9px; border-radius: 999px; font-size: var(--t-sm); line-height: 1.4; color: var(--c-ink-soft); background: var(--c-paper-sunken); border: 1px solid var(--c-line); text-decoration: none; transition: background-color var(--d-hover), border-color var(--d-hover), color var(--d-hover); }
@@ -263,35 +215,3 @@
 .thread-more { display: inline-flex; align-items: center; gap: 6px; margin-top: var(--s-2); padding-left: 18px; font-size: var(--t-sm); color: var(--c-primary); }
 .thread:target h3 { color: var(--c-primary); }
 @media (prefers-reduced-motion: reduce) { .thread li a::before, .dossier-tags .tag { transition: none; } }
-
-.intro-hint small { display: block; margin-top: 4px; font-size: 10px; font-weight: 400; letter-spacing: .02em; opacity: .75; text-align: right; }
-
-/* ---------- 12. Intro dạng clip (19/11/2026): năm cảnh ảnh thật, nhát cắt lướt ngang, máy trôi chậm ----------
-   Mỗi cảnh vào bằng một nhát lướt từ phải sang (clip-path), ảnh trong cảnh đẩy/kéo/lia theo --s0→--s1, --x0→--x1.
-   Cảnh đầu hiện từ đen. Khung điện ảnh (hai dải đen trên dưới) mở ra khi tới cảnh cuối. Chỉ chạy một lần mỗi phiên. */
-.intro-shot { position: absolute; inset: 0; z-index: -3; overflow: hidden; clip-path: inset(0 0 0 100%);
-  animation: intro-cut 650ms var(--ease-scene) var(--at) forwards; }
-.intro-shot:first-of-type { clip-path: none; opacity: 0; animation: intro-fade 700ms var(--ease) 0s forwards; }
-.intro-shot img { object-fit: cover; transform: translateX(var(--x0)) scale(var(--s0));
-  animation: intro-cam 2400ms linear var(--at) forwards; }
-.intro-shot.is-last img { animation-duration: 2800ms; animation-timing-function: var(--ease-out); }
-@keyframes intro-cut { to { clip-path: inset(0 0 0 0); } }
-@keyframes intro-cam { to { transform: translateX(var(--x1)) scale(var(--s1)); } }
-/* Lớp tối nhẹ cho từng cảnh để chữ nổi; cảnh cuối có lớp trời riêng. */
-.intro-shot::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(8, 14, 26, .35), rgba(8, 14, 26, 0) 35%, rgba(8, 14, 26, 0) 60%, rgba(8, 14, 26, .55)); }
-.intro-cap { position: absolute; z-index: 1; left: var(--gutter); top: 22vh; margin: 0; font-family: var(--f-script); font-weight: 700;
-  font-size: clamp(2rem, 1.2rem + 3.6vw, 4.25rem); line-height: 1.1; color: #F6F1E6; text-shadow: 0 2px 24px rgba(0, 0, 0, .45);
-  opacity: 0; transform: translateY(18px); animation: intro-cap 900ms var(--ease-out) calc(var(--at) + 250ms) forwards; }
-@keyframes intro-cap { to { opacity: 1; transform: none; } }
-.intro-credit { position: absolute; z-index: 1; right: var(--gutter); top: calc(7vh + 10px); margin: 0; font-family: var(--f-ui); font-size: 10px; letter-spacing: .02em; color: rgba(246, 241, 230, .7); }
-.intro-bars { position: absolute; inset: 0; pointer-events: none; z-index: 2; }
-.intro-bars::before, .intro-bars::after { content: ''; position: absolute; left: 0; right: 0; height: 7vh; background: #05090F; z-index: 2; transition: none;
-  animation: intro-bar 900ms var(--ease-scene) 5s forwards; }
-.intro-bars::before { top: 0; }
-.intro-bars::after { bottom: 0; --dir: 1; }
-@keyframes intro-bar { to { transform: scaleY(0); } }
-.intro-bars::before { transform-origin: 50% 0; }
-.intro-bars::after { transform-origin: 50% 100%; }
-.intro-count, .intro-hint { z-index: 3; }
-.intro-copy { position: relative; z-index: 1; grid-row: 1; align-self: center; margin-top: 0; }
-@media (max-width: 700px) { .intro-cap { top: 18vh; } .intro-credit { top: calc(7vh + 6px); font-size: 9px; } }

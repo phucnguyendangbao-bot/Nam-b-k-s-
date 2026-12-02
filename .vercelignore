@@ -25,3 +25,6 @@ work
 outputs
 __pycache__
 *.pyc
+
+# Mã nguồn video (Remotion), dựng ở máy, không cần cho bản web
+video
