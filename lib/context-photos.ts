@@ -56,3 +56,25 @@ export function freshContextPhoto(id: string, category: string | null | undefine
   const pick = order.find(p => ok(p) && !prefer?.has(p.url)) ?? order.find(ok);
   return pick && { ...pick, chapter: ch ? { n: ch.n, name: ch.name } : undefined };
 }
+
+/**
+ * Vài ảnh bối cảnh khác nhau cho phần thân một hồ sơ (xen giữa các mục), bắt đầu sau ảnh đầu trang của hồ sơ,
+ * bỏ các ảnh đã có trên trang (`exclude`). Lấy trong chương; hồ sơ ngoài chương thì lấy trong chuyên mục.
+ */
+export function contextPhotoSet(id: string, category: string | null | undefined, n: number, exclude: Set<string>): ContextPhoto[] {
+  if (n <= 0) return [];
+  const { byChapter, byCollection } = pools();
+  const ch = chapters.find(c => c.ids.includes(id));
+  const col = categories.find(c => (c.types as readonly string[]).includes(String(category ?? '')));
+  // Có chương thì chỉ lấy ảnh trong chương (ảnh chuyên mục khác chương dễ lạc đề: đàn nguyệt cạnh rừng tràm).
+  const pool = ch ? byChapter.get(ch.n) ?? [] : col ? byCollection.get(col.slug) ?? [] : [];
+  if (!pool.length) return [];
+  const first = contextPhoto(id, category);
+  const start = Math.max(0, pool.findIndex(p => p.url === first.url));
+  const out: ContextPhoto[] = [];
+  for (let i = 1; i <= pool.length && out.length < n; i++) {
+    const p = pool[(start + i) % pool.length];
+    if (!exclude.has(p.url)) { out.push({ ...p, chapter: ch ? { n: ch.n, name: ch.name } : undefined }); exclude.add(p.url); }
+  }
+  return out;
+}

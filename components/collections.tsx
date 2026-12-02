@@ -12,7 +12,7 @@ import { knowledgeRelated } from '@/lib/knowledge';
 import { siteUrl } from '@/lib/site-url';
 import { chapterAnchor, storyPosition, type StoryImage } from '@/lib/story';
 import { placeImage } from '@/lib/place-photos';
-import { contextPhoto, type ContextPhoto } from '@/lib/context-photos';
+import { contextPhoto, contextPhotoSet, type ContextPhoto } from '@/lib/context-photos';
 import { LocatorMap } from './interactive/locator-map';
 import { TabIntoView } from './interactive/tab-into-view';
 import { DossierFestivals } from './festivals';
@@ -203,6 +203,19 @@ function storyMedia(img: StoryImage, id: string): Row {
     license_name: img.license_name, license_url: img.license_url, modifications: img.modifications, attribution: img.attribution };
 }
 
+/** Ảnh bối cảnh xen giữa các mục: ảnh thật có giấy phép, nói rõ không chụp riêng cho hồ sơ. */
+function ContextFigure({ img }: { img: ContextPhoto }) {
+  return (
+    <figure className="nx-context">
+      <div className="ph" style={ph(img.url)}>
+        <Image src={img.url} alt={img.alt} width={1600} height={1067} quality={75} sizes="(max-width: 900px) 100vw, 760px" style={img.position ? { objectPosition: img.position } : undefined} />
+        <span className="nb-ctx-badge">Ảnh bối cảnh</span>
+      </div>
+      <figcaption>{img.caption} <span className="dv-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span></figcaption>
+    </figure>
+  );
+}
+
 /** Khung hình mở đầu cho hồ sơ chưa có ảnh đúng nội dung: bản đồ vị trí (nếu có tọa độ) và ảnh bối cảnh, nói rõ nó là gì. */
 function DossierVisual({ title, area, loc, img, hasGallery }: { title: string; area?: string | null; loc: { id: string; lat: number; lng: number } | null; img: ContextPhoto; hasGallery: boolean }) {
   return (
@@ -354,7 +367,10 @@ export function DossierView({ article: c, citations, media, dialect, related, to
   const words = (sections.length ? sections.map(x => x.text).join(' ') : String(c.body ?? '')).split(/\s+/).filter(Boolean).length + String(c.introduction ?? '').split(/\s+/).length;
   const minutes = Math.max(1, Math.round(words / 200));
   // Ảnh tư liệu xen giữa các mục thay vì dồn cuối bài; bài không chia mục thì giữ khối "Hình ảnh" như cũ.
-  const slots = sections.length > 1 ? interleave(sections.length, gallery.length) : new Map<number, number[]>();
+  // Thân bài dài mà ít ảnh tư liệu: xen thêm ảnh bối cảnh (có nhãn), khoảng hai mục một ảnh, tối đa 4, không lặp ảnh trên trang.
+  const onPage = new Set<string>([...images.map(m => String(m.url)), ...(visual ? [contextPhoto(String(c.id), c.category).url] : [])]);
+  const extra = preview || sections.length < 3 ? [] : contextPhotoSet(String(c.id), c.category, Math.min(4, Math.ceil(sections.length / 2)) - gallery.length, onPage);
+  const slots = sections.length > 1 ? interleave(sections.length, gallery.length + extra.length) : new Map<number, number[]>();
   const inline = slots.size > 0;
   const firstSlot = inline ? Math.min(...slots.keys()) : -1;
   const timeline = milestones(sections);
@@ -464,9 +480,13 @@ export function DossierView({ article: c, citations, media, dialect, related, to
                     : <span key={sid} className="jr-cite is-missing" title="Mã nguồn này chưa có trong danh sách nguồn"><span>Nguồn chưa khớp</span><small>{sid}</small></span>; })}
                 </p>
               </section>
-              {(slots.get(i) ?? []).map(k => (
+              {(slots.get(i) ?? []).map(k => k < gallery.length ? (
                 <div className="nx-figure" data-nx key={gallery[k].id} id={i === firstSlot && k === slots.get(i)![0] ? 'hinh-anh' : undefined}>
                   <DocumentaryImage media={gallery[k]} />
+                </div>
+              ) : (
+                <div className="nx-figure is-context" data-nx key={`ctx-${k}`}>
+                  <ContextFigure img={extra[k - gallery.length]} />
                 </div>
               ))}
             </div>

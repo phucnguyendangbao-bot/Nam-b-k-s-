@@ -284,3 +284,14 @@ html body .coll-hero-motif { background: var(--c-paper-sunken); box-shadow: inse
 .jr-basis-open a strong { font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--c-primary) 35%, transparent); text-underline-offset: 2px; }
 .jr-basis-open a span { font-size: 12.5px; line-height: 1.5; color: var(--c-ink-soft); }
 .coll-hero-photo .ph { position: relative; }
+
+/* Ảnh bối cảnh xen giữa các mục hồ sơ: rộng, chuyển động chậm khi hiện (chỉ transform), có nhãn */
+.nx-context { display: grid; gap: 10px; margin: 0; }
+.nx-context .ph { position: relative; overflow: hidden; border-radius: 16px; background: var(--c-paper-sunken); box-shadow: 0 1px 2px rgba(42, 30, 22, .1), 0 18px 40px -26px rgba(42, 30, 22, .5); }
+.nx-context img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; filter: saturate(.9); transform-origin: 50% 60%; }
+.nx-context figcaption { font: 400 13px/1.55 var(--f-ui); color: var(--c-ink-muted); max-width: 72ch; }
+.nx-context figcaption a { color: var(--c-ink-soft); text-decoration: underline; text-underline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .nx-figure.is-context[data-in] .nx-context img { animation: nx-drift 14s var(--ease-out) both; }
+}
+@keyframes nx-drift { from { transform: scale(1.08) translate3d(1.2%, 0, 0); } to { transform: scale(1) translate3d(0, 0, 0); } }
