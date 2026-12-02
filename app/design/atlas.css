@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Đồng bộ bản đồ với giao diện mực nâu ấm (12/2026)
+   Một hệ: chip/segment như các trang khác, ghim và đường cùng tông nâu,
+   nền bản đồ OSM được ngả giấy cũ để không lệch màu với trang.
+   ========================================================================== */
+.atlas { gap: var(--s-4); }
+.atlas-bar { display: grid; gap: var(--s-3); justify-content: stretch; }
+.atlas-modes { justify-content: flex-start; gap: var(--s-2) var(--s-3); }
+.atlas-modes .nb-segment { margin-left: auto; }
+.atlas-select select { min-height: 42px; padding-inline: 16px 36px; border: 1px solid var(--c-line); border-radius: var(--r-pill); background-color: var(--c-paper); font-family: var(--f-ui); font-weight: 600; color: var(--c-ink); }
+.atlas-select select:hover { border-color: var(--c-line-strong); }
+.atlas .nb-segment { background: var(--c-paper-sunken); box-shadow: inset 0 0 0 1px var(--c-line); }
+.atlas .nb-segment button[aria-pressed='true'] { background: var(--c-paper); color: var(--c-ink); box-shadow: 0 1px 2px rgba(42, 30, 22, .14), 0 2px 8px rgba(42, 30, 22, .08); }
+.atlas .nb-segment button:hover:not([aria-pressed='true']) { color: var(--c-primary); }
+.atlas-route-toggle { gap: 8px; }
+.atlas-route-toggle { white-space: nowrap; }
+.atlas-route-toggle svg { flex: none; width: 22px; height: 10px; color: var(--c-primary); }
+.atlas .nb-segment button { white-space: nowrap; }
+.atlas-route-toggle[aria-pressed='true'] svg { color: #fff; }
+.atlas-filters .nb-chip.is-fest { border-color: var(--c-line); color: var(--c-ink); }
+.atlas-filters .nb-chip.is-fest::before { content: ''; width: 7px; height: 7px; margin-right: 2px; border-radius: 50%; background: var(--c-primary); }
+.atlas-filters .nb-chip.is-fest[aria-pressed='true'] { background: var(--c-ink); border-color: var(--c-ink); color: #fff; }
+.atlas-filters .nb-chip.is-fest[aria-pressed='true']::before { background: #F1DED3; }
+
+/* Khung bản đồ + bảng bên: một tấm giấy có viền mảnh, như thẻ hồ sơ */
+.atlas-body { border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-paper); box-shadow: 0 1px 2px rgba(42, 30, 22, .05), 0 12px 32px -18px rgba(42, 30, 22, .25); }
+.atlas-stage { background: #EDE6D8; }
+.atlas .leaflet-container { background: #EDE6D8; }
+.atlas[data-mode='2d'] .leaflet-tile-pane { filter: sepia(.26) saturate(.78) hue-rotate(-6deg) brightness(1.02) contrast(.94); }
+.atlas-note { background: rgba(251, 249, 244, .78); }
+.atlas-note.is-failed { background: #EDE6D8; }
+
+/* Nút phóng to/thu nhỏ, ghi công */
+.atlas .leaflet-container .leaflet-bar { overflow: hidden; border: 1px solid var(--c-line) !important; border-radius: 14px; box-shadow: 0 2px 8px rgba(42, 30, 22, .12) !important; }
+.atlas .leaflet-container .leaflet-bar a { width: 36px; height: 36px; line-height: 34px; background: var(--c-paper); color: var(--c-ink); font: 400 20px/34px var(--f-ui); border-bottom-color: var(--c-line); }
+.atlas .leaflet-container .leaflet-bar a:hover { background: var(--c-paper-sunken); color: var(--c-primary); }
+.atlas .leaflet-control-attribution { padding: 1px 8px; border-radius: 10px 0 0 0; background: rgba(251, 249, 244, .9); color: var(--c-ink-muted); }
+.atlas .leaflet-control-attribution a { color: var(--c-ink-soft); }
+
+/* Ghim: một tông nâu. Viền liền = OSM, viền đứt = đề xuất, nền đặc = đã đối chiếu, mực đậm = đang chọn */
+.ap-pin > b, .ap-num { background: var(--c-paper); color: var(--c-ink); border: 2px solid var(--c-primary); }
+.ap-pin > b { box-shadow: 0 1px 2px rgba(42, 30, 22, .25), 0 4px 10px rgba(42, 30, 22, .18); font-variant-numeric: tabular-nums; }
+.ap-pin.theme-worship > b, .ap-pin.theme-river > b, .ap-pin.theme-house > b,
+.ap-num.theme-worship, .ap-num.theme-river, .ap-num.theme-house { border-color: var(--c-primary); }
+.ap-pin.coord-proposed > b, .ap-num.coord-proposed { border-style: dashed; }
+.ap-pin.coord-reviewed > b, .ap-num.coord-reviewed { background: var(--c-primary); border-color: var(--c-paper); color: #fff; }
+.ap-num.coord-reviewed { border-color: var(--c-primary); }
+.ap-pin.is-active > b { background: var(--c-ink); border-color: var(--c-paper); border-style: solid; color: #fff; }
+.ap-pin > span { background: var(--c-ink); color: #fff; border-radius: 8px; box-shadow: 0 4px 12px rgba(42, 30, 22, .25); }
+.ap-icon:focus-visible .ap-pin > b { box-shadow: 0 0 0 3px var(--c-paper), 0 0 0 5px var(--c-primary); }
+
+/* Chú giải: thẻ giấy nhỏ góc trái, cùng ký hiệu với ghim */
+.atlas-legend { left: 12px; bottom: 28px; max-width: calc(100% - 24px); gap: 6px 16px; padding: 8px 14px; border: 1px solid var(--c-line); border-radius: 14px; background: rgba(251, 249, 244, .94); color: var(--c-ink-soft); font-size: 12px; font-weight: 500; box-shadow: 0 4px 14px rgba(42, 30, 22, .12); }
+.ap-key { width: 13px; height: 13px; }
+.ap-key.coord-osm { background: var(--c-paper); border: 2px solid var(--c-primary); }
+.ap-key.coord-proposed { background: var(--c-paper); border: 2px dashed var(--c-primary); }
+.ap-key.coord-reviewed { background: var(--c-primary); border-color: var(--c-primary); }
+.ap-line { display: inline-block; width: 22px; height: 0; border-top: 2px dotted var(--c-ink-soft); }
+.ap-line.is-river { border-top: 3px solid var(--c-primary); border-radius: 2px; }
+
+/* Bảng bên */
+.atlas-panel { background: var(--c-paper); border-left-color: var(--c-line); }
+.atlas-search { padding: var(--s-4) var(--s-4) var(--s-2); background: var(--c-paper); }
+.atlas-search input:not([type=hidden]) { border: 1px solid var(--c-line); background: var(--c-paper-sunken); }
+.atlas-search input:focus-visible { outline: none; border-color: var(--c-primary); box-shadow: 0 0 0 3px var(--c-primary-soft); }
+.atlas-count { padding: var(--s-2) var(--s-5) var(--s-3); background: var(--c-paper); font-family: var(--f-ui); font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--c-ink-muted); }
+.atlas-list button { padding: 14px var(--s-5); border-bottom-color: var(--c-line); }
+.atlas-list button:hover { background: var(--c-primary-tint); }
+.atlas-list button:hover .ap-num { background: var(--c-primary); color: #fff; }
+.atlas-list .ap-fest { background: var(--c-primary-soft); color: var(--c-primary); }
+.atlas-theme { font-family: var(--f-ui); font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--c-primary); }
+.atlas-back { color: var(--c-primary); }
+.atlas-photo img { border-radius: 12px; }
+.atlas-coord { border: 1px dashed var(--c-line-strong); border-radius: 12px; background: var(--c-paper-sunken); }
+.atlas-coord.coord-reviewed { border: 1px solid var(--c-primary); background: var(--c-primary-tint); }
+.atlas-google .atlas-3d-here:hover { background: var(--c-primary-hover); }
+.atlas-google .atlas-3d-here:focus-visible { outline-color: var(--c-primary); }
+.atlas-fest { border-radius: 12px; }
+.atlas-fest li.is-chosen { box-shadow: inset 0 0 0 2px var(--c-primary); }
+
+/* Số liệu đầu trang: một dải, không phải bốn hộp rời */
+.atlas-stats, .fx-stats { gap: 0; overflow: hidden; border: 1px solid var(--c-line); border-radius: var(--r-md); background: var(--c-paper); }
+.atlas-stats > div, .fx-stats > div { padding: var(--s-4) var(--s-5); border: 0; border-left: 1px solid var(--c-line); border-radius: 0; background: none; box-shadow: none; }
+.atlas-stats > div:first-child, .fx-stats > div:first-child { border-left: 0; }
+.atlas-stats dt, .fx-stats dt { font-size: 12px; letter-spacing: .04em; text-transform: uppercase; }
+.atlas-stats .is-next, .fx-stats .is-next { background: var(--c-primary-tint); }
+.atlas-stats .is-next dd, .fx-stats .is-next dd { line-height: 1.3; }
+.atlas-stats small, .fx-stats small { margin-top: 4px; font-size: 13px; }
+
+@media (min-width: 861px) {
+  .atlas-stats, .fx-stats { grid-template-columns: repeat(3, minmax(0, .7fr)) minmax(0, 1.6fr); }
+}
+@media (max-width: 860px) {
+  .atlas-stats, .fx-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; }
+  .atlas-stats > div, .fx-stats > div { padding: var(--s-3); }
+  .atlas-stats dt, .fx-stats dt { font-size: 11px; letter-spacing: .02em; }
+  .atlas-stats dd, .fx-stats dd { font-size: var(--t-lg); }
+  .atlas-stats .is-next, .fx-stats .is-next { grid-column: 1 / -1; border-left: 0; border-top: 1px solid var(--c-line); padding: var(--s-3) var(--s-4); }
+  .atlas-modes { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .atlas-modes .nb-segment { grid-column: 1 / -1; margin-left: 0; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
+  .atlas-modes .nb-segment button { padding-inline: 8px; }
+  .atlas-route-toggle { min-height: 42px; }
+  .atlas-body { border-radius: 16px; }
+  .atlas-panel { border-top-color: var(--c-line); }
+  .atlas-legend { left: 8px; right: 8px; bottom: 22px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 6px 10px; gap: 3px 10px; border-radius: 12px; font-size: 10.5px; line-height: 1.3; }
+  .atlas-legend .ap-key { width: 11px; height: 11px; flex: none; }
+  .atlas-legend .ap-line { width: 16px; flex: none; }
+}
+
+/* Thẻ tour bản đồ: nền mực nâu thay vì xanh đêm, cùng tông với trang */
+.tp-card { --night: #2A1E16; border: 1px solid rgba(42, 30, 22, .2); box-shadow: 0 14px 36px -22px rgba(42, 30, 22, .55); }
+.tp-card::before { background: linear-gradient(0deg, #2A1E16 0%, rgba(42, 30, 22, 0) 48%); }
+.tp-card-credit { border-radius: 6px; background: rgba(42, 30, 22, .62); }

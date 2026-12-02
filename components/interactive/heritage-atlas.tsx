@@ -38,7 +38,11 @@ const pinHtml = (p: HeritagePlace, n: number) => `<span class="ap-pin theme-${p.
 /** Bản đồ 2D bằng Leaflet: không cần WebGL, dùng làm mặc định và phương án dự phòng. */
 async function mount2D(el: HTMLDivElement, places: HeritagePlace[], tours: PlaceTour[], onPick: (id: string) => void): Promise<Engine> {
   const L = (await import('leaflet')).default;
-  const map = L.map(el, { zoomControl: false, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.5 });
+  // Mỗi lần dựng dùng một khung con mới: lần dựng cũ (đang tải dở khi đổi chế độ hoặc khi React chạy hiệu ứng hai lần) không giữ chỗ khung này.
+  const host = document.createElement('div');
+  host.style.cssText = 'position:absolute;inset:0';
+  el.appendChild(host);
+  const map = L.map(host, { zoomControl: false, scrollWheelZoom: false, attributionControl: true, zoomSnap: 0.5 });
   L.control.zoom({ position: 'topright', zoomInTitle: 'Phóng to', zoomOutTitle: 'Thu nhỏ' }).addTo(map);
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">OpenStreetMap</a>' }).addTo(map);
   map.attributionControl.setPrefix(false);
@@ -55,7 +59,7 @@ async function mount2D(el: HTMLDivElement, places: HeritagePlace[], tours: Place
   const lines = tours.map(t => ({
     slug: t.slug,
     layers: t.legs.map(l => L.polyline((l.traced ? smoothLine(l.coords) : l.coords).map(([lng, lat]) => [lat, lng] as [number, number]), {
-      color: l.traced ? '#1F5A52' : '#8A5627', weight: l.traced ? 3 : 2, opacity: .85, dashArray: l.traced ? undefined : '4 6', interactive: false,
+      color: l.traced ? '#8A3A1C' : '#4A3B30', weight: l.traced ? 3.5 : 2, opacity: l.traced ? .9 : .75, dashArray: l.traced ? undefined : '2 7', lineCap: 'round', interactive: false,
     })),
   }));
   const fit = (pts: HeritagePlace[]) => {
@@ -358,6 +362,7 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
     setState('loading');
     setMode('street');
   }), [mode]);
+  const hasTraced = tours.some(t => t.legs.some(l => l.traced));
   const count = (t: PlaceTheme | 'all') => places.filter(p => (t === 'all' || p.theme === t) && (!tour || p.tours.some(x => x.slug === tour))).length;
 
   return (
@@ -378,6 +383,10 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
               </select>
             </label>
           )}
+          <button type="button" className="nb-chip atlas-route-toggle" aria-pressed={routes} onClick={() => setRoutes(v => !v)} title="Nối các điểm theo thứ tự chặng của tour">
+            <svg width="22" height="10" viewBox="0 0 22 10" aria-hidden="true"><path d="M2 8c4-7 7-7 9-3s5 4 9-3" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeDasharray={routes ? undefined : '2 3'} /></svg>
+            Thứ tự chặng
+          </button>
           <div className="nb-segment" role="group" aria-label="Kiểu bản đồ">
             <button type="button" aria-pressed={mode === '2d'} onClick={() => switchMode('2d')}>2D</button>
             <button type="button" aria-pressed={mode === 'street'} disabled={webgl === false} title={webgl === false ? 'Thiết bị chưa hỗ trợ WebGL nên chưa xem được 3D' : 'Đường phố, tên đường và khối nhà 3D'} onClick={() => switchMode('street')}>3D phố</button>
@@ -395,12 +404,13 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
           {street360 && current && <StreetViewPanel key={current.id} lat={current.lat} lng={current.lng} name={current.name} onClose={close360} />}
           {state === 'loading' && slow && <p className="atlas-slow" role="status">Bản đồ nền đang tải chậm. Danh sách địa điểm {compact ? 'bên dưới' : 'bên cạnh'} vẫn dùng được.</p>}
           {state === 'failed' && <div className="atlas-note is-failed" role="status"><p>Chưa tải được bản đồ. Kiểm tra kết nối mạng rồi tải lại trang. Danh sách địa điểm bên cạnh vẫn dùng được.</p></div>}
-          <div className="atlas-legend">
+          <div className="atlas-legend" aria-label="Chú giải bản đồ">
             <span><i className="ap-key coord-osm" />Tọa độ OSM, chờ đối chiếu</span>
-            {places.some(p => p.coord === 'proposed') && <span><i className="ap-key coord-proposed" />Tọa độ đề xuất từ tài liệu biên tập</span>}
-            <span><i className="ap-key coord-reviewed" />Đã đối chiếu{reviewedCount ? ` (${reviewedCount})` : ' (chưa có)'}</span>
-            <label className="atlas-routes"><input type="checkbox" checked={routes} onChange={e => setRoutes(e.target.checked)} />Thứ tự chặng</label>
-            {mode === 'street' && <span className="atlas-legend-note"><i className="ap-key is-heritage" />Khối nhà tại điểm di sản · chiều cao nhà là ước lượng từ OpenStreetMap</span>}
+            {places.some(p => p.coord === 'proposed') && <span><i className="ap-key coord-proposed" />Tọa độ đề xuất, chưa đối chiếu</span>}
+            {reviewedCount > 0 && <span><i className="ap-key coord-reviewed" />Đã đối chiếu ({reviewedCount})</span>}
+            {routes && hasTraced && <span><i className="ap-line is-river" />Chặng ghe, dò theo lòng sông</span>}
+            {routes && <span><i className="ap-line" />Thứ tự chặng, không phải lộ trình</span>}
+            {mode === 'street' && <span className="atlas-legend-note"><i className="ap-key is-heritage" />Khối nhà tại điểm di sản · chiều cao ước lượng từ OpenStreetMap</span>}
           </div>
         </div>
 
@@ -477,7 +487,7 @@ export function HeritageAtlas({ places, tours, initialId, initial = {}, compact 
           )}
         </aside>
       </div>
-      <p className="atlas-foot">Đường nối giữa các điểm chỉ thể hiện thứ tự chặng, không phải lộ trình đã kiểm chứng. Chặng đi ghe được dò theo lòng sông từ ảnh vệ tinh. Khung bản đồ không thể hiện ranh giới hành chính.</p>
+      <p className="atlas-foot">{reviewedCount ? '' : 'Hiện chưa điểm nào được đối chiếu tọa độ tại chỗ; các ghim lấy từ OpenStreetMap. '}Bộ lọc và điểm đang chọn nằm trong liên kết, chép là chia sẻ được. Đường nối giữa các điểm chỉ thể hiện thứ tự chặng, không phải lộ trình đã kiểm chứng. Chặng đi ghe được dò theo lòng sông từ ảnh vệ tinh. Khung bản đồ không thể hiện ranh giới hành chính.</p>
     </div>
   );
 }

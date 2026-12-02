@@ -227,7 +227,7 @@ export default async function Page({ params, searchParams }: Props) {
     return (
       <main id="main" className="wrap page page-map">
         <Breadcrumb items={[{ label: 'Bản đồ' }]} />
-        <PageTitle title="Bản đồ di sản" description={`${places.length} địa điểm trong các tour bản đồ và hồ sơ. Chọn một điểm để xem trạng thái tọa độ, kỳ lễ sắp tới, đọc hồ sơ hoặc mở chặng tour tương ứng. Mỗi bộ lọc và điểm đang chọn đều nằm trong liên kết, chép là chia sẻ được. ${reviewed ? `${reviewed} điểm đã đối chiếu tọa độ.` : 'Hiện chưa điểm nào được đối chiếu tọa độ tại chỗ; các ghim lấy từ OpenStreetMap.'}`} />
+        <PageTitle title="Bản đồ di sản" description={`${places.length} địa điểm trong các tour bản đồ và hồ sơ. Chọn một điểm để xem kỳ lễ sắp tới, đọc hồ sơ hoặc mở đúng chặng tour đi qua nơi ấy.`} />
         <dl className="atlas-stats" aria-label="Số liệu bản đồ">
           <div><dt>Địa điểm trên bản đồ</dt><dd>{places.length}</dd></div>
           <div><dt>Tọa độ đã đối chiếu</dt><dd>{reviewed}</dd></div>

@@ -19,6 +19,7 @@ import "./design/flow.css";
 import "./design/backdrop.css";
 import "./design/scroll.css";
 import "./design/type.css";
+import "./design/atlas.css";
 import { Backdrop } from '@/components/interactive/backdrop';
 import { Header,Footer } from '@/components/site';
 import { ensureSeed,viewer,publicContents } from '@/lib/static-data';
