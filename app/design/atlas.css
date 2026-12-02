@@ -170,3 +170,36 @@
 .tp-about-thumb { grid-row: 1 / span 2; width: 76px; height: 57px; object-fit: cover; border-radius: 10px; align-self: center; box-shadow: 0 0 0 1px rgba(241, 222, 211, .18); }
 .tp-about-stops li.has-photo > span { grid-column: 2; }
 .tp-about-stops li.has-photo > .tp-about-dossier { grid-column: 3; }
+
+/* ---------- Hồ sơ chưa có ảnh đúng nội dung: bản đồ vị trí + ảnh bối cảnh ---------- */
+.nb-dossier-visual { display: grid; gap: var(--s-4); margin: var(--s-5) 0 var(--s-6); }
+.nb-dossier-visual.has-map { grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); align-items: start; }
+.nb-dossier-visual figure { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; margin: 0; min-width: 0; }
+.dv-photo .ph { overflow: hidden; border-radius: 18px; background: var(--c-paper-sunken); box-shadow: 0 1px 2px rgba(42, 30, 22, .1), 0 18px 40px -26px rgba(42, 30, 22, .55); }
+.dv-photo img { display: block; width: 100%; height: auto; aspect-ratio: 21 / 9; object-fit: cover; filter: saturate(.88); }
+.nb-dossier-visual.has-map .dv-photo img, .nb-dossier-visual.has-map .lm { aspect-ratio: auto; height: clamp(260px, 27vw, 380px); }
+.nb-dossier-visual figcaption { font: 400 13px/1.55 var(--f-ui); color: var(--c-ink-muted); max-width: 80ch; }
+.nb-dossier-visual figcaption a { color: var(--c-primary); font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--c-primary) 35%, transparent); text-underline-offset: 2px; }
+.dv-credit { overflow-wrap: anywhere; }
+.dv-kind { display: inline-block; margin-right: 8px; padding: 1px 9px; border-radius: 999px; background: var(--c-paper-sunken); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-ink-soft); font-size: 11px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.dv-kind.is-map { background: var(--c-primary-soft); box-shadow: none; color: var(--c-primary); }
+
+.lm { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 18px; border: 1px solid var(--c-line); background: #EDE6D8; box-shadow: 0 1px 2px rgba(42, 30, 22, .1), 0 18px 40px -26px rgba(42, 30, 22, .55); }
+.lm-map { position: absolute; inset: 0; }
+.lm .leaflet-container { width: 100%; height: 100%; background: #EDE6D8; font-family: var(--f-ui); }
+.lm .leaflet-tile-pane { filter: sepia(.26) saturate(.78) hue-rotate(-6deg) brightness(1.02) contrast(.94); }
+.lm .leaflet-container .leaflet-bar { overflow: hidden; border: 1px solid var(--c-line); border-radius: 12px; box-shadow: 0 2px 8px rgba(42, 30, 22, .12); }
+.lm .leaflet-container .leaflet-bar a { width: 32px; height: 32px; line-height: 30px; background: var(--c-paper); color: var(--c-ink); }
+.lm .leaflet-control-attribution { padding: 1px 8px; border-radius: 10px 0 0 0; background: rgba(251, 249, 244, .9); color: var(--c-ink-muted); font-size: 10px; }
+.lm-pin { position: relative; display: block; width: 28px; height: 36px; }
+.lm-pin::before { content: ''; position: absolute; left: 2px; top: 0; width: 24px; height: 24px; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); background: var(--c-primary); box-shadow: 0 0 0 3px var(--c-paper), 0 6px 14px rgba(42, 30, 22, .35); }
+.lm-pin b { position: absolute; left: 10px; top: 8px; width: 8px; height: 8px; border-radius: 50%; background: var(--c-paper); }
+.lm-note { position: absolute; inset: auto 12px 12px; padding: 8px 12px; border-radius: 10px; background: var(--c-paper); font-size: 13px; color: var(--c-ink-soft); }
+
+@media (max-width: 900px) {
+  .nb-dossier-visual.has-map { grid-template-columns: 1fr; }
+  .nb-dossier-visual.has-map .dv-photo { order: -1; }
+  .dv-photo img, .nb-dossier-visual.has-map .dv-photo img { aspect-ratio: 16 / 10; }
+  .lm, .nb-dossier-visual.has-map .lm { aspect-ratio: 16 / 10; height: auto; }
+  .nb-dossier-visual.has-map .dv-photo img { height: auto; }
+}

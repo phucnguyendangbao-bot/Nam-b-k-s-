@@ -110,7 +110,7 @@
    Sau: cả khối (cột chữ + khoảng cách + mục lục) có bề rộng vừa đủ và nằm giữa trang; đầu bài, ảnh bìa và thân bài thẳng một mép. */
 .nb-dossier { --rail-w: 14rem; --rail-gap: clamp(2.5rem, 4vw, 4.5rem); max-width: calc(var(--container-read) + var(--rail-w) + var(--rail-gap) + var(--gutter) * 2); }
 .nb-dossier .dossier-layout { grid-template-columns: minmax(0, var(--container-read)) var(--rail-w); gap: var(--rail-gap); justify-content: center; }
-.nb-dossier .nb-dossier-hero, .nb-dossier .nb-dossier-cover { max-width: none; }
+.nb-dossier .nb-dossier-hero, .nb-dossier .nb-dossier-cover, .nb-dossier .nb-dossier-visual { max-width: none; }
 @media (max-width: 1000px) { .nb-dossier { max-width: calc(var(--container-read) + var(--gutter) * 2); } .nb-dossier .dossier-layout { grid-template-columns: minmax(0, 1fr); } }
 /* Mục lục gọn: chữ dễ đọc hơn một chút, khung "Cách đọc nhãn" thành một dòng chú thích nhỏ. */
 .nb-dossier .dossier-rail ol a { font-size: var(--t-sm); padding-block: 5px; }

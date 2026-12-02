@@ -10,7 +10,9 @@ import { LexiconPlay } from './interactive/lexicon-play';
 import { KnowledgeContext } from './knowledge-context';
 import { knowledgeRelated } from '@/lib/knowledge';
 import { siteUrl } from '@/lib/site-url';
-import { chapterAnchor, storyPosition } from '@/lib/story';
+import { chapterAnchor, storyImages, storyPosition, type StoryImage } from '@/lib/story';
+import { placeImage } from '@/lib/place-photos';
+import { LocatorMap } from './interactive/locator-map';
 import { DossierFestivals } from './festivals';
 import { Milestones, NarrativeText, SectionHead, VoiceShift, WordsRise } from './narrative';
 import { DossierProgress } from './interactive/narrative-motion';
@@ -174,6 +176,43 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
   );
 }
 
+/** Ảnh chương dùng như ảnh tư liệu khi chính ảnh ấy chụp đúng nơi của hồ sơ. */
+function storyMedia(img: StoryImage, id: string): Row {
+  return { id, kind: 'image', url: img.url, width: img.width, height: img.height, caption: img.caption, author: img.author, source_url: img.source_url,
+    license_name: img.license_name, license_url: img.license_url, modifications: img.modifications, attribution: img.attribution };
+}
+
+type ChapterLite = { n: number; name: string; image?: StoryImage };
+
+/** Khung hình mở đầu cho hồ sơ chưa có ảnh đúng nội dung: bản đồ vị trí (nếu có tọa độ) và ảnh bối cảnh, nói rõ nó là gì. */
+function DossierVisual({ title, area, loc, chapter, hasGallery }: { title: string; area?: string | null; loc: { id: string; lat: number; lng: number } | null; chapter: ChapterLite | null; hasGallery: boolean }) {
+  const img = chapter?.image ?? storyImages.prologue;
+  return (
+    <div className={`nb-dossier-visual nx-cover${loc ? ' has-map' : ''}`} id={hasGallery ? undefined : 'hinh-anh'}>
+      {loc && (
+        <figure className="dv-map">
+          <LocatorMap lat={loc.lat} lng={loc.lng} label={title} />
+          <figcaption>
+            <span className="dv-kind is-map">Vị trí</span>
+            {area ? `${area} · ` : ''}tọa độ đề xuất từ tư liệu biên tập, chưa đối chiếu tại chỗ.{' '}
+            <a href={`/ban-do?diem=${encodeURIComponent(loc.id)}`}>Mở trên Bản đồ di sản ›</a>
+          </figcaption>
+        </figure>
+      )}
+      <figure className="dv-photo">
+        <div className="ph" style={ph(img.url)}>
+          <Image src={img.url} alt={img.alt} width={img.width} height={img.height} priority quality={80} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
+        </div>
+        <figcaption>
+          <span className="dv-kind">Ảnh bối cảnh{chapter ? ` · Chương ${chapter.n} ${chapter.name}` : ''}</span>
+          Không chụp riêng cho hồ sơ này; hồ sơ chưa có ảnh đúng nội dung được cấp quyền. {img.caption}{' '}
+          <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
+        </figcaption>
+      </figure>
+    </div>
+  );
+}
+
 export function DocumentaryImage({ media: m, eager = false }: { media: Row; eager?: boolean }) {
   return (
     <figure className="documentary-photo">
@@ -280,10 +319,14 @@ function StoryNav({ story }: { story: StoryNavData }) {
 export function DossierView({ article: c, citations, media, dialect, related, tours, user, params = {}, preview = false, story = null, threads = [], tags }: { article: Row; citations: Row[]; media: Row[]; dialect: Row | null; related: Row[]; tours: Row[]; user: Row | null; params?: Record<string, string | undefined>; preview?: boolean; story?: StoryNavData | null; threads?: Thread[]; tags?: { places: string[]; era: string | null; people: string[] } }) {
   const has = (k: Thread['kind']) => threads.some(t => t.kind === k);
   const sections = parseSections(c.sections_json ?? '[]');
-  const images = media.filter(m => m.kind === 'image');
+  const ownPlace = placeImage(String(c.slug));
+  const images = [...media.filter(m => m.kind === 'image'), ...(ownPlace ? [storyMedia(ownPlace, `place-${c.id}`)] : [])];
   const cover = !dialect ? images[0] : undefined;
+  // Mọi hồ sơ đều mở bằng hình: ảnh đúng nơi nếu có; nếu không, bản đồ vị trí (khi có tọa độ) và ảnh bối cảnh của chương, ghi rõ là bối cảnh.
+  const loc = c.map_location as { id: string; lat: number; lng: number } | null;
+  const visual = !cover && !preview;
   const gallery = cover ? images.slice(1) : images;
-  const showGallery = gallery.length > 0 || images.length === 0;
+  const showGallery = gallery.length > 0 || (images.length === 0 && !visual);
   const audio = dialect?.audio_asset_id ? media.find(m => m.id === dialect.audio_asset_id && m.kind === 'audio') : null;
   const collection = categories.find(item => (item.types as readonly string[]).includes(c.category)) ?? categories[0];
   const back = preview ? `/quan-tri/ban-thao/${c.id}` : `/ho-so/${c.slug}`;
@@ -349,6 +392,7 @@ export function DossierView({ article: c, citations, media, dialect, related, to
         )}
       </header>
       {cover && <div className="nb-dossier-cover nx-cover"><DocumentaryImage media={cover} eager /></div>}
+      {visual && <DossierVisual title={nfc(c.title)} area={c.historical_area} loc={loc} chapter={storyPosition(String(c.id))?.chapter ?? null} hasGallery={images.length > 0} />}
       <div className="dossier-layout">
         <article className="dossier-main">
           <div className="dossier-lead">
