@@ -143,7 +143,7 @@ export default async function Home() {
       {/* Mục lục */}
       <section className="sx toc-x" aria-labelledby="muc-luc">
         <div className="wrap" data-reveal>
-          <SectionIntro id="muc-luc" eyebrow="Mục lục" title="Một câu chuyện, sáu chương." lede="Đọc lần lượt từ dòng nước đến tiếng nói, hoặc chọn chương bạn muốn. Mỗi chương dẫn vào các hồ sơ đã kiểm chứng, cuối mỗi hồ sơ có lối sang bài tiếp theo." />
+          <SectionIntro id="muc-luc" eyebrow="Đọc theo chương" title="Một câu chuyện, sáu chương." lede="Cách đọc thứ nhất: lần lượt từ dòng nước đến tiếng nói, hoặc chọn chương bạn muốn. Mỗi chương dẫn vào các hồ sơ đã kiểm chứng, cuối mỗi hồ sơ có lối sang bài tiếp theo." />
           <ol className="toc">
             {story.map(c => (
               <li key={c.n}>
@@ -259,7 +259,7 @@ export default async function Home() {
       {/* Phụ lục: đọc theo lĩnh vực */}
       <section className="sx is-alt" aria-labelledby="linh-vuc">
         <div className="wrap" data-reveal>
-          <SectionIntro id="linh-vuc" eyebrow="Phụ lục" title="Hoặc đọc theo lĩnh vực." lede="Cùng các hồ sơ ấy, xếp theo mười hai lĩnh vực. Mỗi thẻ cho biết đã có bao nhiêu hồ sơ được kiểm chứng." />
+          <SectionIntro id="linh-vuc" eyebrow="Tra theo lĩnh vực" title="Hoặc tra theo lĩnh vực." lede="Cách đọc thứ hai: cùng các hồ sơ ấy, xếp theo mười hai lĩnh vực để tra cứu. Mỗi thẻ cho biết đã có bao nhiêu hồ sơ được kiểm chứng. Sáu chuyên mục (Đất Nam Bộ, Nếp xưa…) là cách gom thứ ba, theo đề tài lớn." />
           <BentoGrid items={bento} label="Lĩnh vực văn hóa" />
         </div>
       </section>

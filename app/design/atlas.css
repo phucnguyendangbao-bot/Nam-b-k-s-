@@ -237,3 +237,19 @@ html body .is-alt .bento-card.tone-deep { background: #F3C969; color: #2A1E16; }
 html body .is-alt .bento-card.tone-deep :is(.bento-title, .bento-meta, h3) { color: #2A1E16; }
 html body .is-alt .bento-card.tone-deep .bento-text { color: rgba(42, 30, 22, .82); }
 html body .is-alt .bento-card.tone-deep .bento-glyph .motif { color: #8A3A1C; }
+/* Chip nguồn trong hồ sơ: cùng kiểu với hành trình */
+html body .section-sources { gap: 6px 8px; }
+html body .section-sources > span:first-child { font: 600 12px/1 var(--f-ui); color: var(--c-ink-muted); }
+html body .section-sources .jr-cite { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 5px 10px; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-paper); color: var(--c-ink-soft); font: 500 13px/1.35 var(--f-ui); text-decoration: none; overflow-wrap: anywhere; }
+html body .section-sources a.jr-cite:hover { border-color: var(--c-primary); background: var(--c-primary-tint); color: var(--c-ink); }
+html body .section-sources .jr-cite small { font: 500 11px/1 var(--f-ui); color: var(--c-ink-muted); white-space: nowrap; }
+html body .section-sources .jr-cite.is-missing { border-style: dashed; background: transparent; }
+.nb-collection-tabs-label { align-self: center; margin-right: 4px; font: 600 12px/1 var(--f-ui); color: var(--c-ink-muted); white-space: nowrap; }
+/* Điện thoại: hồ sơ vào bài nhanh hơn — bản đồ vị trí thành một dòng liên kết, ảnh bối cảnh giữ lại */
+.dv-map-link { display: none; }
+@media (max-width: 700px) {
+  .nb-dossier-visual.has-map .dv-map { display: none; }
+  .dv-map-link { display: inline-flex; width: fit-content; padding: 6px 12px; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-paper); color: var(--c-primary); font: 600 13px/1.3 var(--f-ui); text-decoration: none; }
+  .nb-dossier-visual { gap: var(--s-3); margin: var(--s-4) 0 var(--s-5); }
+  .nb-dossier-visual figcaption { font-size: 12px; }
+}

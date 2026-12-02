@@ -107,6 +107,7 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
         ) : <div className="coll-hero-motif" aria-hidden="true"><Motif kind={collection.motif} /></div>}
       </header>
       <nav className="nb-collection-tabs" aria-label="Các chuyên mục">
+        <span className="nb-collection-tabs-label">Chuyên mục</span>
         {categories.map(c => <a key={c.slug} href={`/chuyen-muc/${c.slug}`} aria-current={slug === c.slug ? 'page' : undefined}>{nfc(c.name)}</a>)}
       </nav>
 
@@ -177,6 +178,13 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
   );
 }
 
+/** Tên nguồn rút gọn cho chip (tên đầy đủ trong title và ở mục Nguồn tham khảo). */
+function shortSource(name: string, max = 56) {
+  if (name.length <= max) return name;
+  const cut = name.slice(0, max);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 12)).replace(/[,;:.–-]\s*$/, '')}…`;
+}
+
 /** Ảnh chương dùng như ảnh tư liệu khi chính ảnh ấy chụp đúng nơi của hồ sơ. */
 function storyMedia(img: StoryImage, id: string): Row {
   return { id, kind: 'image', url: img.url, width: img.width, height: img.height, caption: img.caption, author: img.author, source_url: img.source_url,
@@ -197,6 +205,7 @@ function DossierVisual({ title, area, loc, img, hasGallery }: { title: string; a
           </figcaption>
         </figure>
       )}
+      {loc && <a className="dv-map-link" href={`/ban-do?diem=${encodeURIComponent(loc.id)}`}>Vị trí{area ? `: ${area}` : ''} · mở trên Bản đồ di sản ›</a>}
       <figure className="dv-photo">
         <div className="ph" style={ph(img.url)}>
           <Image src={img.url} alt={img.alt} width={1600} height={1067} priority quality={85} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
@@ -437,8 +446,10 @@ export function DossierView({ article: c, citations, media, dialect, related, to
                 <SectionHead index={i} total={sections.length} kind={s.kind} />
                 <h2>{s.heading}</h2>
                 <NarrativeText text={s.text} dropCap={i === 0} />
-                <p className="section-sources"><span>Nguồn:</span>
-                  {s.sourceIds.map(sid => { const e = citations.find(x => x.source_id === sid); return e ? <a key={sid} href={`#nguon-${e.id}`} title={e.source_name}>{sid}</a> : null; })}
+                <p className="section-sources"><span>Dựa vào</span>
+                  {s.sourceIds.map(sid => { const e = citations.find(x => x.source_id === sid); return e
+                    ? <a key={sid} className="jr-cite" href={`#nguon-${e.id}`} title={String(e.source_name)}><span>{shortSource(String(e.source_name))}</span><small>{sid}</small></a>
+                    : <span key={sid} className="jr-cite is-missing" title="Mã nguồn này chưa có trong danh sách nguồn"><span>Nguồn chưa khớp</span><small>{sid}</small></span>; })}
                 </p>
               </section>
               {(slots.get(i) ?? []).map(k => (

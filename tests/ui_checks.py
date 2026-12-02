@@ -144,7 +144,7 @@ async def check_cards_have_images(browser):
     for path in ['/', '/chuyen-muc/tieng-que-minh', '/chuyen-muc/nep-xua', '/hanh-trinh']:
         ctx, page = await open_page(browser, path)
         await scroll_through(page)
-        missing = await page.evaluate("""() => [...document.querySelectorAll('.nb-story-card, .ch-entry, .journey-card')]
+        missing = await page.evaluate("""() => [...document.querySelectorAll('.nb-story-card, .ch-entry, .journey-card, .journey-reading-card')]
             .filter(c => !c.matches('[data-typographic]') && !c.querySelector('img')).map(c => (c.querySelector('h2, h3') || c).textContent.trim().slice(0, 40))""")
         bad += [f'{path}: {t}' for t in missing]
         await ctx.close()
@@ -175,6 +175,16 @@ async def check_home_no_dup_images(browser):
         keys = [image_key(s) for s in srcs if s]
         dups += [f'{cid}: {k}' for k in sorted({k for k in keys if keys.count(k) > 1})]
     assert not dups, 'ảnh lặp trong cùng chương (hoặc trùng ảnh đầu trang): ' + ', '.join(dups)
+
+
+async def check_hub_no_dup_images(browser):
+    ctx, page = await open_page(browser, '/hanh-trinh')
+    await scroll_through(page)
+    srcs = await page.evaluate("[...document.querySelectorAll('main :is(.journey-hub-hero, .journey-reading-card) img')].map(i => i.currentSrc || i.src)")
+    await ctx.close()
+    keys = [image_key(s) for s in srcs if s]
+    dups = sorted({k for k in keys if keys.count(k) > 1})
+    assert not dups, 'ảnh lặp trên trang Hành trình: ' + ', '.join(dups)
 
 
 async def check_reduced_motion_home(browser):
