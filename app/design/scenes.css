@@ -58,7 +58,6 @@
 .home .ch.is-alt { --c-paper: var(--scene); --c-paper-sunken: var(--scene); --c-surface: color-mix(in srgb, var(--scene) 84%, #fff); background: var(--scene); }
 .home .ch.is-alt .ch-entry.is-text { background: var(--c-surface); }
 .home .ch[data-scene='nep-nha'] { --c-tone-river: #F7B58F; }
-.home .ch[data-scene='tieng-noi'] { --c-tone-river: #FFA88C; }
 
 .ch-tide {
   position: relative; isolation: isolate; overflow: hidden;
@@ -115,7 +114,7 @@
 @keyframes photo-wake { from { filter: grayscale(1) sepia(.45) contrast(1.04); } }
 
 /* ---------- 5. Chuyển trang: trang cũ lùi và tối lại, trang mới dâng lên từ dưới ---------- */
-::view-transition { background: #172B4D; }
+::view-transition { background: #1E1510; }
 ::view-transition-old(root), ::view-transition-new(root) { mix-blend-mode: normal; }
 ::view-transition-old(root) { animation: vt-recede var(--d-reveal) cubic-bezier(.4, 0, .2, 1) both; }
 ::view-transition-new(root) { animation: vt-tide var(--d-reveal) var(--ease-out) 80ms both; }

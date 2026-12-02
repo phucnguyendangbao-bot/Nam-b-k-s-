@@ -13,7 +13,7 @@
 .tp-stage { position: relative; grid-area: 1 / 1; min-height: 0; overflow: hidden; }
 .tp-stage > .tp-map { position: absolute; inset: 0; width: 100%; height: 100%; }
 .tp-map canvas { outline: none; }
-.tp-map-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-family: var(--display); font-size: clamp(20px, 2.2vw, 30px); font-weight: 500; color: var(--on-dark-soft); background: radial-gradient(circle at 50% 45%, #1d3f39 0, var(--c-deep-2) 62%); pointer-events: none; }
+.tp-map-note { position: absolute; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; font-family: var(--display); font-size: clamp(20px, 2.2vw, 30px); font-weight: 500; color: var(--on-dark-soft); background: radial-gradient(circle at 50% 45%, #3A2B22 0, var(--c-deep-2) 62%); pointer-events: none; }
 .tp-map-note.is-failed { font-family: var(--read); font-size: 17px; line-height: 1.7; color: var(--on-dark); pointer-events: auto; }
 
 /* Ghim chặng */
@@ -220,7 +220,7 @@
 .tp[data-look='street'] { background: #F3F1EC; }
 .tp[data-look='street'] .tp-legend { color: #3d3d42; text-shadow: 0 0 3px #fff, 0 0 8px #fff; }
 .tp[data-look='street'] .tp-rail li + li::before { background: rgba(29, 29, 31, .35); }
-.tp[data-look='street'] .tp-pin::after { background: linear-gradient(var(--c-deep-2), rgba(18, 38, 31, 0)); }
+.tp[data-look='street'] .tp-pin::after { background: linear-gradient(var(--c-deep-2), rgba(38, 26, 18, 0)); }
 .tp[data-look='street'] .tp-map .maplibregl-ctrl-attrib { background: rgba(255, 255, 255, .85); }
 @media (max-width: 640px) {
   .tp-tools { left: 10px; translate: none; }

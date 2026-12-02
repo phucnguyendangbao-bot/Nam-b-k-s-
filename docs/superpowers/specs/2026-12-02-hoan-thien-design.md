@@ -40,3 +40,19 @@ Chủ dự án yêu cầu: "sửa tất cả đến khi hoàn thiện; quyết �
 - Nhãn bằng chứng: chỉ đổi "có tư liệu" từ chàm `#24467A` sang rêu `#2E5E55`; giữ màu giả thuyết, truyền thống kể (tím nhạt là mã nghĩa người đọc đã quen ở chú giải), ghi chú biên tập.
 - Trang chủ: giữ cả 6 chương (là xương sống câu chuyện), bỏ băng chuyền thứ hai trong chương, tối đa 3 thẻ/chương.
 - Câu hỏi để dành cho chủ dự án: gộp phân loại; mở quyền Wikimedia.
+
+## Cập nhật sau phản biện và trả lời của chủ dự án (02/12/2026, 23:00)
+Chủ dự án chọn:
+- Phân loại: **giữ cả ba** (6 chương, 6 chuyên mục, 12 lĩnh vực), ghi rõ vai trò: "Đọc theo chương", "Chuyên mục", "Tra theo lĩnh vực".
+- Tour bản đồ còn nháp: **vẫn hiện, chuyển xuống cuối** trang Hành trình; hành trình đọc đã duyệt lên đầu.
+- Trang chủ: **gọn vừa**, giữ đủ các phần, thu khoảng cách, ảnh, dải sóng. Mục tiêu chiều cao ≤ 12.500px ở 1440×900 (đo sau khi phông tải xong và đã cuộn hết).
+
+Nhận từ phản biện (người làm tự quyết):
+- Bảng màu: sửa ở `heritage.css :root` và bỏ giá trị xung đột trong `tokens.css`; đổi cả sắc nhạt (`*-soft`, `--c-on-deep-soft`), gradient `#2B4E86`, lớp phủ `rgba(16,28,52)`, bóng `rgba(23,43,77)`, nền chuyển trang `#172B4D`, `#1d3f39`; tối đa 2 dải chương tối (Dấu vết rêu `#2E3B36`, Nếp nhà gạch `#7A3424`), Tiếng nói chuyển sáng.
+- Nhãn bằng chứng tách khỏi màu chương: có tư liệu rêu `#3D5A40`, truyền thống kể mận ấm `#6B4A5E`, ghi chú xám ấm `#6B5E52`; giữ hình dạng ● ◆ ✦ □.
+- Sửa tương phản ô "Cả 12 lĩnh vực"; nhãn bản đồ thu nhỏ dùng tên ngắn.
+- Nguồn trên trang hồ sơ cũng hiện tên, không chỉ mã.
+- Trang hành trình đọc: ảnh đầu trang cố định là ảnh bìa hành trình; ảnh từng chặng nằm trong bài (không lặp).
+- Trang chủ: ảnh bối cảnh chỉ dùng ảnh chưa xuất hiện trên trang; hết ảnh thì thẻ chữ được thiết kế (`data-typographic`).
+- Bộ kiểm tra: màu cấm kiểm bằng quét mã nguồn; chiều cao đo sau `document.fonts.ready`; chú thích nguồn kiểm mọi chặng và trang hồ sơ; tương phản dùng nhiều cặp chữ/nền hơn.
+- Không đẩy bảng màu dở dang: gộp các thay đổi màu vào một lần đẩy.

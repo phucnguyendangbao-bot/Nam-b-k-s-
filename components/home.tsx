@@ -57,11 +57,11 @@ const vocab = ['hổng', 'bển', 'nghen', 'mần', 'bậu', 'qua', 'vầy', 'v�
  */
 const scenes: Record<string, { bg: string; dark: boolean }> = {
   nuoc: { bg: '#EEF3F1', dark: false },        // xám xanh nước phù sa
-  'dau-vet': { bg: '#24467A', dark: true },    // xanh chàm in
+  'dau-vet': { bg: '#2E3B36', dark: true },    // rêu đậm
   'ben-song': { bg: '#F8EEDC', dark: false },  // vàng rơm
   'nep-nha': { bg: '#7A3424', dark: true },    // đỏ son gạch
   'mua-hoi': { bg: '#F7E9E4', dark: false },   // hồng đất nhạt
-  'tieng-noi': { bg: '#3B2F5C', dark: true },  // tím mực
+  'tieng-noi': { bg: '#F3ECE4', dark: false }, // giấy ấm (đổi 02/12/2026: bớt dải tối)
 };
 const PAPER = '#FBF9F4';
 const sceneOf = (slug?: string) => (slug && scenes[slug]) || { bg: PAPER, dark: false };

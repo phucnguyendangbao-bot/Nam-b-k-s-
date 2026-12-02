@@ -33,29 +33,26 @@
   --c-gold: #D9BC86;               /* vàng trên nền tối */
   --c-gold-soft: #EFE3CB;
 
-  /* Nền tối (bản đồ, câu chuyện) */
-  --c-deep: #1B3832;
-  --c-deep-2: #12261F;
-  --c-on-deep: #F5F5F7;
-  --c-on-deep-soft: #C9D3CF;
-
-  /* Sắc chuyên mục */
+  /* Nền tối, sắc chuyên mục, nhãn tri thức: giá trị thật đặt ở heritage.css :root (nạp sau, thắng).
+     Giữ cùng giá trị ở đây để đọc một chỗ không bị lệch (đồng bộ 02/12/2026). */
+  --c-deep: #2A1E16;
+  --c-deep-2: #1E1510;
+  --c-on-deep: #F6F1E6;
+  --c-on-deep-soft: #E6D9CC;
   --c-tone-river: #2E5E55;
-  --c-tone-river-soft: #E1ECE8;
-  --c-tone-dusk: #84642C;
-  --c-tone-dusk-soft: #F4EDE1;
-  --c-tone-lily: #6A4F72;
-  --c-tone-lily-soft: #EFE8F0;
-
-  /* Nhãn tri thức */
-  --c-ev-fact: #2E5E55;
-  --c-ev-fact-soft: #E1ECE8;
-  --c-ev-hypo: #8A5627;
-  --c-ev-hypo-soft: #F6EADB;
-  --c-ev-lore: #6A4F72;
-  --c-ev-lore-soft: #EFE8F0;
-  --c-ev-note: #4E5450;
-  --c-ev-note-soft: #ECECEF;
+  --c-tone-river-soft: #DCE8E3;
+  --c-tone-dusk: #B23F25;
+  --c-tone-dusk-soft: #F8E1D9;
+  --c-tone-lily: #6B4A5E;
+  --c-tone-lily-soft: #EFE3E8;
+  --c-ev-fact: #3D5A40;
+  --c-ev-fact-soft: #E1E9DD;
+  --c-ev-hypo: #B23F25;
+  --c-ev-hypo-soft: #F8E1D9;
+  --c-ev-lore: #6B4A5E;
+  --c-ev-lore-soft: #EFE3E8;
+  --c-ev-note: #6B5E52;
+  --c-ev-note-soft: #ECE6DF;
 
   /* Trạng thái */
   --c-success: #2D6A47;
@@ -64,7 +61,7 @@
   --c-warning-soft: #F7EFD6;
   --c-danger: #9B3B24;
   --c-danger-soft: #F8E6E0;
-  --c-focus: #0A66C2;
+  --c-focus: #8A3A1C;
 
   /* Chữ */
   --f-ui: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;

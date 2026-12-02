@@ -7,7 +7,7 @@
    Chỉ animate opacity/transform. Không blur, không filter.
    ========================================================================== */
 .bd { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; contain: strict;
-  --gold: #D9A441; --indigo: #24467A; --terra: #B23F25; --green: #2E5E55; --lily: #6A4A7E; --slate: #555D72;
+  --gold: #D9A441; --indigo: #2E5E55; --terra: #B23F25; --green: #2E5E55; --lily: #6B4A5E; --slate: #6B5E52;
   --a: var(--gold); --b: var(--indigo); --c: var(--terra); --m: var(--terra); }
 .bd[data-bd='dossier']    { --a: var(--gold);  --b: var(--green);  --c: var(--indigo); --m: var(--indigo); }
 .bd[data-bd='collection'] { --a: var(--terra); --b: var(--gold);   --c: var(--indigo); --m: var(--terra); }

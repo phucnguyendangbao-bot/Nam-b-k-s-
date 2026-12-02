@@ -231,3 +231,9 @@
 .jr-basis-open p { margin: 0; font-size: 12px; font-weight: 700; color: var(--c-ink-muted); }
 .jr-basis-open a { font-size: 13px; line-height: 1.45; color: var(--c-primary); }
 .jr-article > section { scroll-margin-top: 96px; }
+
+/* Ô "Cả 12 lĩnh vực" trên mảng tối: nền vàng thì chữ mực (trước chữ trắng trên vàng, 1.4:1) */
+html body .is-alt .bento-card.tone-deep { background: #F3C969; color: #2A1E16; }
+html body .is-alt .bento-card.tone-deep :is(.bento-title, .bento-meta, h3) { color: #2A1E16; }
+html body .is-alt .bento-card.tone-deep .bento-text { color: rgba(42, 30, 22, .82); }
+html body .is-alt .bento-card.tone-deep .bento-glyph .motif { color: #8A3A1C; }

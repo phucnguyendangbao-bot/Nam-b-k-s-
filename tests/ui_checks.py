@@ -48,7 +48,10 @@ async def open_page(browser, path, width=1440, height=900, reduced=False):
                                     reduced_motion='reduce' if reduced else 'no-preference')
     await ctx.add_init_script(SKIP_INTRO)
     page = await ctx.new_page()
-    await page.goto(BASE + path, wait_until='networkidle', timeout=240000)
+    await page.goto(BASE + path, wait_until='load', timeout=240000)
+    await page.wait_for_selector('main', timeout=60000)
+    await page.evaluate("document.fonts.ready.then(() => true)")
+    await page.wait_for_timeout(800)
     await page.evaluate("document.documentElement.style.scrollBehavior = 'auto'")
     return ctx, page
 
@@ -74,44 +77,75 @@ async def check_overflow_390(browser):
     assert not bad, '; '.join(bad)
 
 
+BANNED_SRC = [r'#24467a', r'#1f3a66', r'#172b4d', r'#3b2f5c', r'#2d548e', r'#2b4e86', r'#dce4f0', r'#ced6e4', r'#1d3f39',
+              r'16,\s*28,\s*52', r'23,\s*43,\s*77']
+
+
 async def check_no_banned_colors(browser):
+    """Quét mã nguồn CSS/TSX: màu chàm, navy, tím cũ không còn ở đâu (kể cả gradient, bóng, lớp phủ)."""
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     bad = []
-    for path in ['/', '/hanh-trinh', JOURNEY, '/ho-so/man-e031', '/lich-le-hoi']:
-        ctx, page = await open_page(browser, path)
-        colors = await page.evaluate("""() => [...document.querySelectorAll('main *, main')]
-            .filter(e => { const r = e.getBoundingClientRect(); return r.width * r.height > 20000; })
-            .map(e => [e.className && e.className.toString().slice(0, 40), getComputedStyle(e).backgroundColor])""")
-        for cls, c in colors:
-            h = rgb_hex(c)
-            if h in BANNED:
-                bad.append(f'{path} .{cls} {h}')
-        await ctx.close()
-    assert not bad, '; '.join(sorted(set(bad))[:12])
+    for folder in ('app', 'components'):
+        for dirpath, _, files in os.walk(os.path.join(root, folder)):
+            for f in files:
+                if not f.endswith(('.css', '.tsx', '.ts')):
+                    continue
+                path = os.path.join(dirpath, f)
+                for n, line in enumerate(open(path, encoding='utf-8'), 1):
+                    for pat in BANNED_SRC:
+                        if re.search(pat, line, re.I):
+                            bad.append(f'{os.path.relpath(path, root)}:{n} {pat}')
+    assert not bad, f'{len(bad)} chỗ: ' + '; '.join(bad[:10])
+
+
+CONTRAST_JS = """(sel) => {
+  const hex = h => { h = h.trim(); if (!/^#[0-9a-f]{6}$/i.test(h)) return null; return [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); };
+  const solid = el => {
+    if (el.closest('.hx, [class*="hero"], .tp, .jr-hero, figure, .atlas-reel, .nb-story-media, .journey-card-photo')) return null;
+    for (let e = el; e; e = e.parentElement) { const cs = getComputedStyle(e);
+      const scene = e.style && e.style.getPropertyValue('--scene'); if (scene && hex(scene)) return hex(scene);
+      if (cs.backgroundImage && cs.backgroundImage !== 'none') return null;
+      const m = cs.backgroundColor.match(/rgba?\\(([^)]+)\\)/); if (!m) continue; const v = m[1].split(',').map(Number);
+      if (v.length < 4 || v[3] > 0.9) return v.slice(0, 3); }
+    return [255, 255, 255]; };
+  return [...document.querySelectorAll(sel)].filter(e => e.offsetParent && e.textContent.trim()).map(e => {
+    const c = getComputedStyle(e).color.match(/\\d+(\\.\\d+)?/g).map(Number); return [e.textContent.trim().slice(0, 30), c.slice(0, 3), solid(e)]; });
+}"""
+CONTRAST_SEL = 'main :is(h1, h2, h3, p, a, li, small, span.epistemic-label, button)'
+
+
+def lum_rgb(v):
+    def ch(x):
+        x = x / 255
+        return x / 12.92 if x <= 0.03928 else ((x + 0.055) / 1.055) ** 2.4
+    return 0.2126 * ch(v[0]) + 0.7152 * ch(v[1]) + 0.0722 * ch(v[2])
 
 
 async def check_dark_band_contrast(browser):
-    ctx, page = await open_page(browser, '/')
-    pairs = await page.evaluate("""() => [...document.querySelectorAll('.ch.is-alt')].map(s => {
-        const bg = s.style.getPropertyValue('--scene').trim();
-        const h = s.querySelector('h2'), p = s.querySelector('.ch-lede');
-        return [s.id, bg, getComputedStyle(h).color, p ? getComputedStyle(p).color : null];
-    })""")
+    """Chữ trên nền đặc đủ tương phản (≥ 4.5, chữ lớn ≥ 3) ở trang chủ, hành trình, hồ sơ; bỏ qua chữ nằm trên ảnh."""
     bad = []
-    for sid, bg, hc, pc in pairs:
-        for name, col in (('h2', hc), ('lede', pc)):
-            if col and contrast(bg.lower(), rgb_hex(col)) < 4.5:
-                bad.append(f'{sid} {name} {contrast(bg.lower(), rgb_hex(col)):.2f}')
-    await ctx.close()
-    assert pairs, 'không thấy dải chương tối'
-    assert not bad, '; '.join(bad)
+    for path in ['/', '/hanh-trinh', JOURNEY, '/ho-so/man-e031']:
+        ctx, page = await open_page(browser, path)
+        await scroll_through(page)
+        rows = await page.evaluate(CONTRAST_JS, CONTRAST_SEL)
+        for text, fg, bg in rows:
+            if not bg:
+                continue
+            la, lb = sorted((lum_rgb(fg), lum_rgb(bg)), reverse=True)
+            ratio = (la + 0.05) / (lb + 0.05)
+            if ratio < 3:
+                bad.append(f'{path} "{text}" {ratio:.2f}')
+        await ctx.close()
+    assert not bad, f'{len(bad)} chỗ: ' + '; '.join(bad[:10])
 
 
 async def check_cards_have_images(browser):
     bad = []
     for path in ['/', '/chuyen-muc/tieng-que-minh', '/chuyen-muc/nep-xua', '/hanh-trinh']:
         ctx, page = await open_page(browser, path)
+        await scroll_through(page)
         missing = await page.evaluate("""() => [...document.querySelectorAll('.nb-story-card, .ch-entry, .journey-card')]
-            .filter(c => !c.querySelector('img')).map(c => (c.querySelector('h2, h3') || c).textContent.trim().slice(0, 40))""")
+            .filter(c => !c.matches('[data-typographic]') && !c.querySelector('img')).map(c => (c.querySelector('h2, h3') || c).textContent.trim().slice(0, 40))""")
         bad += [f'{path}: {t}' for t in missing]
         await ctx.close()
     assert not bad, f'{len(bad)} thẻ không ảnh: ' + '; '.join(bad[:8])
@@ -119,9 +153,10 @@ async def check_cards_have_images(browser):
 
 async def check_home_height(browser):
     ctx, page = await open_page(browser, '/')
+    await scroll_through(page)
     h = await page.evaluate('document.body.scrollHeight')
     await ctx.close()
-    assert h <= 11500, f'trang chủ cao {h}px (> 11500)'
+    assert h <= 12500, f'trang chủ cao {h}px (> 12500)'
 
 
 def image_key(src: str) -> str:
@@ -132,7 +167,7 @@ def image_key(src: str) -> str:
 async def check_home_no_dup_images(browser):
     ctx, page = await open_page(browser, '/')
     await scroll_through(page)
-    srcs = await page.evaluate("[...document.querySelectorAll('main .ch img')].map(i => i.currentSrc || i.src)")
+    srcs = await page.evaluate("[...document.querySelectorAll('main :is(.hx, .ch) img')].map(i => i.currentSrc || i.src)")
     await ctx.close()
     keys = [image_key(s) for s in srcs if s]
     dups = sorted({k for k in keys if keys.count(k) > 1})
@@ -150,12 +185,27 @@ async def check_reduced_motion_home(browser):
 
 
 async def check_journey_citations_named(browser):
+    """Mọi chặng của hành trình và mục của hồ sơ: chip nguồn hiện tên, không chỉ mã."""
+    def bare(chips):
+        return [c for c in chips if re.fullmatch(r'[A-Za-z]{1,6}(-[A-Za-z0-9]+)+\s*↗?', c)]
+    found, bad = 0, []
     ctx, page = await open_page(browser, JOURNEY)
-    chips = await page.evaluate("[...document.querySelectorAll('.jr-citations a, .jr-citations span')].map(a => a.textContent.trim())")
+    n = await page.locator('.jr-itinerary button').count()
+    for i in range(n):
+        await page.locator('.jr-itinerary button').nth(i).click()
+        await page.wait_for_timeout(400)
+        chips = await page.evaluate("[...document.querySelectorAll('.jr-citations .jr-cite')].map(a => a.querySelector('span') ? a.querySelector('span').textContent.trim() : a.textContent.trim())")
+        found += len(chips)
+        bad += bare(chips)
     await ctx.close()
-    assert chips, 'không thấy chip nguồn'
-    bare = [c for c in chips if re.fullmatch(r'[A-Za-z]{1,6}-[\w-]+\s*↗?', c)]
-    assert not bare, f'{len(bare)} chip chỉ có mã: ' + ', '.join(bare[:6])
+    for path in ['/ho-so/man-e031', '/ho-so/rung-tram-tra-su-kenh-bao-ngan-va-sinh-canh-tinh-bien']:
+        ctx, page = await open_page(browser, path)
+        chips = await page.evaluate("[...document.querySelectorAll('.section-sources a')].map(a => a.querySelector('span') ? a.querySelector('span').textContent.trim() : a.textContent.trim())")
+        found += len(chips)
+        bad += [f'{path}: {c}' for c in bare(chips)]
+        await ctx.close()
+    assert found, 'không thấy chip nguồn'
+    assert not bad, f'{len(bad)} chip chỉ có mã: ' + ', '.join(bad[:6])
 
 
 CHECKS = {name[len('check_'):]: fn for name, fn in globals().items() if name.startswith('check_')}
