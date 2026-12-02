@@ -209,3 +209,25 @@
 .nb-story-card.has-context .nb-story-media img { filter: saturate(.85); }
 .nb-story-word.on-photo { inset: auto 0 0 0; display: block; place-items: unset; padding: 40px 18px 14px; background: linear-gradient(0deg, rgba(42, 30, 22, .82) 0%, rgba(42, 30, 22, .45) 55%, rgba(42, 30, 22, 0) 100%); color: #FBF7F0 !important; font-family: var(--f-script) !important; font-size: clamp(2rem, 1.4rem + 1.8vw, 2.9rem) !important; font-weight: 400; line-height: 1.05 !important; letter-spacing: 0; text-align: left; text-shadow: 0 2px 10px rgba(0, 0, 0, .35); }
 .coll-feature-media { position: relative; }
+
+/* ---------- Hành trình đọc: chú thích nguồn và cơ sở của từng chặng ---------- */
+.jr-section-kind { margin: 0 0 8px; font-size: 12px; letter-spacing: 0; }
+.jr-section-kind .epistemic-label { font-size: 12px; }
+.jr-citations { align-items: center; gap: 6px 8px; margin-top: 14px; }
+.jr-citations-label { font: 600 12px/1 var(--f-ui); color: var(--c-ink-muted); }
+.jr-citations .jr-cite { display: inline-flex; align-items: baseline; gap: 6px; max-width: 100%; padding: 5px 10px; border: 1px solid var(--c-line); border-radius: 999px; background: var(--c-paper); color: var(--c-ink-soft); font: 500 13px/1.35 var(--f-ui); text-decoration: none; overflow-wrap: anywhere; transition: border-color var(--d-hover) var(--ease), background var(--d-hover) var(--ease); }
+.jr-citations a.jr-cite:hover { border-color: var(--c-primary); background: var(--c-primary-tint); color: var(--c-ink); }
+.jr-cite small { font: 500 11px/1 var(--f-ui); color: var(--c-ink-muted); white-space: nowrap; }
+.jr-cite b { font-weight: 400; color: var(--c-primary); }
+.jr-cite.is-missing { border-style: dashed; color: var(--c-ink-muted); background: transparent; }
+
+.jr-basis { display: grid; gap: 12px; margin: 18px 0; padding: 16px; border: 1px solid var(--c-line); border-radius: 14px; background: var(--c-paper); font-family: var(--f-ui); }
+.jr-basis-count { margin: 0; font-size: 14px; color: var(--c-ink-soft); }
+.jr-basis-count strong { font: 700 22px/1 var(--f-display); color: var(--c-ink); margin-right: 4px; }
+.jr-basis-kinds { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.jr-basis-kinds li { display: flex; align-items: center; gap: 6px; }
+.jr-basis-kinds small { font-size: 12px; color: var(--c-ink-muted); }
+.jr-basis-open { display: grid; gap: 4px; padding-top: 10px; border-top: 1px dashed var(--c-line); }
+.jr-basis-open p { margin: 0; font-size: 12px; font-weight: 700; color: var(--c-ink-muted); }
+.jr-basis-open a { font-size: 13px; line-height: 1.45; color: var(--c-primary); }
+.jr-article > section { scroll-margin-top: 96px; }
