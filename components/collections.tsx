@@ -199,7 +199,7 @@ function DossierVisual({ title, area, loc, img, hasGallery }: { title: string; a
       )}
       <figure className="dv-photo">
         <div className="ph" style={ph(img.url)}>
-          <Image src={img.url} alt={img.alt} width={1600} height={1067} priority quality={80} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
+          <Image src={img.url} alt={img.alt} width={1600} height={1067} priority quality={85} sizes={loc ? '(max-width: 900px) 100vw, 60vw' : '(max-width: 1260px) 100vw, 1200px'} style={img.position ? { objectPosition: img.position } : undefined} />
         </div>
         <figcaption>
           <span className="dv-kind">Ảnh bối cảnh{img.chapter ? ` · Chương ${img.chapter.n} ${img.chapter.name}` : ''}</span>

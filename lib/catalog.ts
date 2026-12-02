@@ -1,6 +1,6 @@
 export const categories = [
   {slug:'dat-nam-bo',name:'Đất Nam Bộ',subtitle:'Địa danh & dòng chảy lịch sử',number:'01',types:['dia_danh'],motif:'river'},
-  {slug:'nep-xua',name:'Nếp xưa',subtitle:'Phong tục & đời sống',number:'02',types:['cuoi_hoi','tang_le','dam_gio','phong_tuc'],motif:'house'},
+  {slug:'nep-xua',name:'Nếp xưa',subtitle:'Cưới hỏi, giỗ chạp & nếp nhà',number:'02',types:['cuoi_hoi','tang_le','dam_gio','phong_tuc'],motif:'house'},
   {slug:'tieng-que-minh',name:'Tiếng quê mình',subtitle:'Lời ăn, tiếng nói Nam Bộ',number:'03',types:['ngon_ngu'],motif:'type'},
   {slug:'loi-nguoi-xua',name:'Lời người xưa',subtitle:'Ca dao, tục ngữ & chuyện kể',number:'04',types:['ca_dao','truyen_thuyet'],motif:'book'},
   {slug:'le-hoi',name:'Mùa lễ hội',subtitle:'Lễ hội & tín ngưỡng',number:'05',types:['le_hoi','khmer','tin_nguong'],motif:'sun'},

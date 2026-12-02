@@ -28,20 +28,27 @@ export function NarrativeMotion() {
   const path = usePathname();
   useEffect(() => setupFolds(), [path]);
   useEffect(() => {
-    // Các khối danh sách dùng chung trên nhiều trang: gắn nhãn để chúng cũng hiện lên khi cuộn tới.
-    document.querySelectorAll<HTMLElement>('.fx-list, .tp-cards, .metric-grid, .journey-reading-grid, .bento').forEach(el => { if (!el.hasAttribute('data-nx')) el.setAttribute('data-nx', ''); });
-    const els = [...document.querySelectorAll<HTMLElement>('[data-nx]:not([data-in])')];
-    if (!els.length) return;
-    if (!('IntersectionObserver' in window)) { els.forEach(el => el.setAttribute('data-in', '')); return; }
-    const vh = window.innerHeight;
-    const show = (el: Element) => el.setAttribute('data-in', '');
-    for (const el of els) if (el.getBoundingClientRect().top < vh * 0.85) show(el);
-    document.documentElement.classList.add('nx-ready');
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
-    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-    els.forEach(el => { if (!el.hasAttribute('data-in')) io.observe(el); });
-    return () => io.disconnect();
+    // Chờ React gắn xong các phần tải theo luồng rồi mới thêm thuộc tính vào DOM, để không lệch khi hydrate.
+    let off = () => {};
+    const start = () => {
+      // Các khối danh sách dùng chung trên nhiều trang: gắn nhãn để chúng cũng hiện lên khi cuộn tới.
+      document.querySelectorAll<HTMLElement>('.fx-list, .tp-cards, .metric-grid, .journey-reading-grid, .bento').forEach(el => { if (!el.hasAttribute('data-nx')) el.setAttribute('data-nx', ''); });
+      const els = [...document.querySelectorAll<HTMLElement>('[data-nx]:not([data-in])')];
+      if (!els.length) return () => {};
+      if (!('IntersectionObserver' in window)) { els.forEach(el => el.setAttribute('data-in', '')); return () => {}; }
+      const vh = window.innerHeight;
+      const show = (el: Element) => el.setAttribute('data-in', '');
+      for (const el of els) if (el.getBoundingClientRect().top < vh * 0.85) show(el);
+      document.documentElement.classList.add('nx-ready');
+      const io = new IntersectionObserver(entries => {
+        for (const e of entries) if (e.isIntersecting) { show(e.target); io.unobserve(e.target); }
+      }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
+      els.forEach(el => { if (!el.hasAttribute('data-in')) io.observe(el); });
+      return () => io.disconnect();
+    };
+    const idle = window.requestIdleCallback ?? ((fn: () => void) => window.setTimeout(fn, 200));
+    const id = idle(() => { off = start(); }, { timeout: 600 });
+    return () => { (window.cancelIdleCallback ?? window.clearTimeout)(id); off(); };
   }, [path]);
   useEffect(() => {
     // Tranh nét của chương chỉ "sống" (nước trôi, ghe dập dềnh…) khi đang ở trong màn hình, và không bao giờ khi giảm chuyển động.
