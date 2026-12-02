@@ -18,24 +18,19 @@ import { useEffect, useRef } from 'react';
  */
 const LIGHT = '#B23F25', DARK = '#F3C969';
 
-type Pt = [number, number];
+type Pt = [number, number] | [number, number, number];
 
-/** Catmull-Rom → Bézier bậc ba, cho nét mềm qua mọi điểm mốc. */
-function smoothPath(pts: Pt[]): string {
+/**
+ * Nét sông qua các điểm mốc: mỗi đoạn là một Bézier bậc ba có tiếp tuyến dọc ở hai đầu (điểm điều khiển thẳng
+ * trên/dưới điểm mốc). Mọi chỗ nối đều trơn (không gãy góc), mỗi lần đổi bờ là một chữ S mềm; y luôn tăng dần nên
+ * "sông chảy tới đâu" theo chiều đọc trùng với chiều dài nét. `k` lớn hơn thì khúc quanh tròn hơn.
+ */
+function smoothPath(pts: Pt[], k = 0.55): string {
   if (pts.length < 2) return '';
   let d = `M${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
   for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] ?? p2;
-    // Giữ điểm điều khiển trong khoảng ngang của đoạn: nét không văng ra ngoài lề hay trùm lên chữ khi đổi bờ.
-    const lo = Math.min(p1[0], p2[0]), hi = Math.max(p1[0], p2[0]);
-    const cx = (v: number) => Math.min(hi, Math.max(lo, v));
-    // Theo chiều dọc cũng vậy, và giữ thứ tự p1 ≤ c1 ≤ c2 ≤ p2: mỗi đoạn chỉ đi xuống, nên "sông chảy tới đâu" theo
-    // chiều đọc trùng với "sông chảy tới đâu" theo chiều dài nét.
-    const ylo = Math.min(p1[1], p2[1]), yhi = Math.max(p1[1], p2[1]);
-    const cy = (v: number, lo = ylo) => Math.min(yhi, Math.max(lo, v));
-    const c1: Pt = [cx(p1[0] + (p2[0] - p0[0]) / 6), cy(p1[1] + (p2[1] - p0[1]) / 6)];
-    const c2: Pt = [cx(p2[0] - (p3[0] - p1[0]) / 6), cy(p2[1] - (p3[1] - p1[1]) / 6, c1[1])];
-    d += ` C${c1[0].toFixed(1)} ${c1[1].toFixed(1)}, ${c2[0].toFixed(1)} ${c2[1].toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
+    const [x1, y1] = pts[i], [x2, y2, kk = k] = pts[i + 1], dy = Math.max(0, y2 - y1);
+    d += ` C${x1.toFixed(1)} ${(y1 + dy * kk).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy * kk).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
   }
   return d;
 }
@@ -149,7 +144,6 @@ export function StoryRiver() {
       mainTop = mr.top + scrollY;
       if (W < 1100) { root.setAttribute('data-off', ''); built = false; listen(false); stopAnims(); tilesBox.textContent = ''; front.textContent = ''; return; }
       root.removeAttribute('data-off');
-      const top = (el: Element) => el.getBoundingClientRect().top + scrollY - mainTop;
       const box = (el: Element) => { const r = el.getBoundingClientRect(); return { t: r.top + scrollY - mainTop, h: r.height }; };
       const wrap = main.querySelector('.toc-x .wrap, .wrap');
       const wr = wrap ? wrap.getBoundingClientRect() : { left: W * 0.08, right: W * 0.92 };
@@ -165,7 +159,7 @@ export function StoryRiver() {
       // Màn hẹp: dải thẻ tràn tới mép phải, lề phải không còn chỗ. Khi đó sông chỉ men lề trái,
       // qua mỗi dải chuyển cảnh thì uốn ra giữa (dưới nút "Chương tiếp") rồi quay về bờ trái.
       const swap = W - edgeR >= 56;
-      const hero = main.querySelector('.hx'), toc = main.querySelector('.toc-x'), ket = main.querySelector('#ket');
+      const hero = main.querySelector('.hx'), toc = main.querySelector('.toc-x');
       const chapters = [...main.querySelectorAll<HTMLElement>('.ch[data-chapter]')];
       const tides = [...main.querySelectorAll<HTMLElement>('.ch-tide')];
       if (!hero || !toc || !chapters.length) { built = false; return; }
@@ -182,40 +176,48 @@ export function StoryRiver() {
         below = cb.t + cb.h + 26;
         x0 = Math.min(x0, textLeft - 44);
       }
-      pts.push([x0, hb.t + hb.h - 70]);
-      pts.push([x0, below]);
-      pts.push(swap ? [W * 0.7, below + 34] : [L, below + 30]);
-      pts.push([swap ? R : L, tb.t + tb.h * 0.5]);
+      if (swap) {
+        pts.push([x0, hb.t + hb.h - 70]);
+        pts.push([x0, below]);
+        // Rời ảnh mở đầu bằng một khúc S dài sang bờ phải (không bẻ góc).
+        pts.push([R, Math.max(below + 220, tb.t + tb.h * 0.5), 0.6]);
+      } else {
+        // Màn hẹp: không có lề phải, sông bắt đầu ngay ở bờ trái dưới ảnh mở đầu.
+        pts.push([L, hb.t + hb.h - 70]);
+        pts.push([L, tb.t + tb.h * 0.5]);
+      }
       let side: 'R' | 'L' = swap ? 'R' : 'L';
+      // Độ dài (theo chiều dọc) của mỗi khúc đổi bờ: dài thì cong mềm, ghe xoay dần.
+      const S = 170;
       chapters.forEach((ch, i) => {
         const b = box(ch);
-        const x = side === 'R' ? R : L, bend = side === 'R' ? -8 : 8;
-        pts.push([x + bend, b.t + b.h * 0.3]);
-        pts.push([x - bend * 0.5, b.t + b.h * 0.68]);
+        const x = side === 'R' ? R : L, sway = side === 'R' ? -14 : 14;
+        // Men bờ có uốn nhẹ như dòng nước, không thẳng như kẻ thước.
+        pts.push([x + sway, b.t + b.h * 0.3]);
+        pts.push([x - sway * 0.6, b.t + b.h * 0.62]);
         const tide = tides[i];
         if (!tide) return;
         const tt = box(tide);
         const last = i === chapters.length - 1;
-        // Nút "Chương tiếp" nằm giữa dải: sông men lề xuống quá đáy nút rồi mới vòng qua bên dưới,
-        // chừa khoảng cho cả thân ghe, không bao giờ cắt ngang chữ.
+        // Nút "Chương tiếp" nằm giữa dải: sông đi qua bên dưới nút, chừa khoảng cho cả thân ghe.
         const pill = tide.querySelector('.ch-next a');
         const pb = pill ? box(pill) : { t: tt.t + tt.h * 0.35, h: 56 };
-        const under = Math.min(pb.t + pb.h + 48, tt.t + tt.h - 46);
-        pts.push([x, tt.t + 18]);
-        if (swap || last) {
-          // Xuống ngang đáy nút ở sát bờ rồi mới vòng vào giữa: dải chuyển cảnh thấp hơn trước, nét không cắt góc nút.
-          pts.push([x + (W * 0.5 - x) * 0.14, pb.t + pb.h + 6]);
-          pts.push([W * 0.5, under]);
+        const under = Math.min(pb.t + pb.h + 56, tt.t + tt.h - 24);
+        // Chương cuối: sông men bờ xuống tới phần Kết rồi dừng ở bờ, không cắt ngang nút "Kết".
+        if (last) { pts.push([x, tt.t + tt.h + 40]); return; }
+        if (swap) {
+          // Một chữ S từ bờ này sang bờ kia, điểm giữa nằm dưới nút; khúc giữa gần như nằm ngang nên không chạm nút.
+          side = side === 'R' ? 'L' : 'R';
+          pts.push([x, under - S]);
+          pts.push([side === 'R' ? R : L, under + S, 0.72]);
         } else {
-          // Màn hẹp: sông chỉ uốn một vòng cung ra phía trái nút, không cần vòng xuống dưới.
+          // Màn hẹp: sông chỉ uốn một vòng cung ra phía trái nút rồi về bờ trái.
           const pl = pill ? pill.getBoundingClientRect().left - main.getBoundingClientRect().left : W * 0.35;
+          pts.push([x, tt.t - 40]);
           pts.push([Math.max(L + 30, Math.min(W * 0.26, pl - 70)), tt.t + tt.h * 0.5]);
+          pts.push([L, tt.t + tt.h + 60]);
         }
-        if (last) return;
-        side = swap ? (side === 'R' ? 'L' : 'R') : 'L';
-        pts.push([side === 'R' ? R : L, tt.t + tt.h - 18]);
       });
-      if (ket) pts.push([W * 0.5, top(ket) + 56]);
       const d = smoothPath(pts);
       measure.setAttribute('d', d);
       // Màu theo nền: mỗi khối sáng/đậm cho hai điểm dừng ở mép trên và mép dưới; dải chuyển cảnh để gradient tự pha.
