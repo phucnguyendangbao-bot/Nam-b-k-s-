@@ -22,6 +22,11 @@ const shortName = (name: string, max = 56) => {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 12)).replace(/[,;:.–-]\s*$/, '')}…`;
 };
 const openKinds = new Set(['hypothesis', 'editorial_note']);
+/** Câu đầu của một mục (lấy nguyên văn từ dữ liệu đã duyệt), cắt gọn cho cột bên. */
+const firstSentence = (text: string, max = 140) => {
+  const s = text.trim().split(/(?<=[.!?…])\s+/)[0] ?? '';
+  return s.length <= max ? s : `${s.slice(0, s.lastIndexOf(' ', max))}…`;
+};
 
 /** Tóm tắt một chặng từ chính dữ liệu đã duyệt: bao nhiêu nguồn, loại mục nào, mục nào còn bỏ ngỏ. */
 function StopBasis({ stop }: { stop: ReadingStop }) {
@@ -32,7 +37,7 @@ function StopBasis({ stop }: { stop: ReadingStop }) {
   return <div className="jr-basis">
     <p className="jr-basis-count"><strong>{cited.size}</strong> nguồn được dẫn trong chặng này</p>
     <ul className="jr-basis-kinds">{[...kinds].map(([kind, n]) => <li key={kind}><span className={`epistemic-label kind-${kind}`}>{sectionLabels[kind as keyof typeof sectionLabels]}</span>{n > 1 ? <small>× {n}</small> : null}</li>)}</ul>
-    {open.length > 0 && <div className="jr-basis-open"><p>Còn bỏ ngỏ</p>{open.map(({ section, index }) => <a key={index} href={`#jr-muc-${index + 1}`}>{section.heading}</a>)}</div>}
+    {open.length > 0 && <div className="jr-basis-open"><p>Còn bỏ ngỏ</p>{open.map(({ section, index }) => <a key={index} href={`#jr-muc-${index + 1}`}><strong>{section.heading}</strong><span>{firstSentence(section.text)}</span></a>)}</div>}
   </div>;
 }
 

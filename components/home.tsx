@@ -101,6 +101,8 @@ export default async function Home() {
   // Ảnh chương giữ chỗ trước: ảnh dẫn và ảnh bối cảnh của chương khác không lấy trùng.
   const reserved = story.flatMap(c => c.image ? [c.image.url, ...(c.image.sameAs ? [c.image.sameAs] : [])] : []);
   const usedImages = new Set<string>([hero.url, ...reserved]);
+  // Mọi ảnh đã hiện trên trang (ảnh tư liệu và ảnh bối cảnh): ảnh bối cảnh ưu tiên ảnh chưa có ở đây.
+  const pageUsed = new Set<string>([hero.url, ...reserved]);
 
   return (
     <main id="main" className="home is-story">
@@ -170,7 +172,8 @@ export default async function Home() {
         const lead = c.image ? undefined : list.find(r => r.image_url && !usedImages.has(r.image_url as string));
         if (lead) usedImages.add(lead.image_url as string);
         // Một ảnh chỉ hiện một lần trên trang: hồ sơ dùng chung ảnh với bài trước thì chỉ hiện chữ.
-        const shown = list.map(r => { const u = r.image_url as string | null; const show = Boolean(u && !usedImages.has(u)); if (u) usedImages.add(u); return show; });
+        const shown = list.map(r => { const u = r.image_url as string | null; const show = Boolean(u && !usedImages.has(u)); if (u) { usedImages.add(u); pageUsed.add(u); } return show; });
+        if (lead) pageUsed.add(lead.image_url as string);
         const chapterUsed = new Set<string>([hero.url, ...reserved, ...list.filter((_, i) => shown[i]).map(r => r.image_url as string), ...(lead ? [lead.image_url as string] : [])]);
         const scene = sceneOf(c.slug), after = sceneOf(next?.slug);
         return (
@@ -189,15 +192,15 @@ export default async function Home() {
               {/* Một băng trượt ngang cho cả chương: thẻ có ảnh trước, thẻ chỉ có chữ sau, số thứ tự giữ nguyên. */}
               {(() => {
                 const label = (r: Row) => `${c.n}.${c.ids.indexOf(r.id) + 1}`;
-                const pics = list.filter((_, i) => shown[i]), texts = list.filter((_, i) => !shown[i]);
+                // Giữ thứ tự số của chương (1.1, 1.2…) để khớp "Bài n/N của chương" trong hồ sơ.
                 return (
                   <Track label={`Các hồ sơ trong chương ${c.n}`}>
                     <ol className="ch-list ch-track-list" data-reveal>
-                      {pics.map(r => <ChapterEntry key={r.id} row={r} label={label(r)} image />)}
-                      {texts.map(r => {
-                        // Thẻ chưa có ảnh riêng: ảnh bối cảnh của chính chương, có nhãn, không lặp trong chương và không trùng ảnh đầu trang/ảnh chương; hết ảnh thì giữ thẻ chữ.
-                        const ctx = freshContextPhoto(String(r.id), r.category as string, chapterUsed);
-                        if (ctx) chapterUsed.add(ctx.url);
+                      {list.map((r, i) => {
+                        if (shown[i]) return <ChapterEntry key={r.id} row={r} label={label(r)} image />;
+                        // Thẻ chưa có ảnh riêng: ảnh bối cảnh của chính chương, có nhãn; ưu tiên ảnh chưa có trên trang, không lặp trong chương; hết ảnh thì giữ thẻ chữ.
+                        const ctx = freshContextPhoto(String(r.id), r.category as string, chapterUsed, pageUsed);
+                        if (ctx) { chapterUsed.add(ctx.url); pageUsed.add(ctx.url); }
                         return <ChapterEntry key={r.id} row={r} label={label(r)} image={false} ctx={ctx} />;
                       })}
                     </ol>

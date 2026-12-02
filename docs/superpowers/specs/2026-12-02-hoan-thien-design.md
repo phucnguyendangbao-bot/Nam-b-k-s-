@@ -56,3 +56,8 @@ Nhận từ phản biện (người làm tự quyết):
 - Trang chủ: ảnh bối cảnh chỉ dùng ảnh chưa xuất hiện trên trang; hết ảnh thì thẻ chữ được thiết kế (`data-typographic`).
 - Bộ kiểm tra: màu cấm kiểm bằng quét mã nguồn; chiều cao đo sau `document.fonts.ready`; chú thích nguồn kiểm mọi chặng và trang hồ sơ; tương phản dùng nhiều cặp chữ/nền hơn.
 - Không đẩy bảng màu dở dang: gộp các thay đổi màu vào một lần đẩy.
+
+## Sau rà soát cuối (agent độc lập, 02/12/2026)
+- Ảnh bối cảnh trang chủ: ưu tiên ảnh chưa xuất hiện trên trang; khi hết thì cho phép ảnh đã có ở chương khác (không lặp trong cùng chương), vì chủ dự án yêu cầu "dùng ảnh thật" cho mọi thẻ. Lưới thẻ chuyên mục: không lặp ảnh, ảnh trùng thì thẻ chữ.
+- Chương Tiếng nói mượn ảnh đời sống bến sông (trừ ảnh món ăn) cho mục từ.
+- Thẻ trang chủ giữ thứ tự số; bỏ hiệu ứng ảnh chương theo cuộn; "Giải thích theo nguồn" dùng sắc ghi chú, chấm rỗng.

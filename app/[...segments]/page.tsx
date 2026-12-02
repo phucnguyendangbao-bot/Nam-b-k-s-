@@ -322,7 +322,7 @@ export default async function Page({ params, searchParams }: Props) {
   if (route === 'hoi-dap') {
     return (
       <main id="main" className="wrap page">
-        <PageTitle title="Tra cứu" description="Tìm trong các hồ sơ đã đăng. Câu hỏi về nguồn gốc tên đất, phong tục hay từ ngữ chỉ được trả lời bằng hồ sơ có nguồn." />
+        <PageTitle title="Hỏi đáp & tra cứu" description="Tìm trong các hồ sơ đã đăng. Câu hỏi về nguồn gốc tên đất, phong tục hay từ ngữ chỉ được trả lời bằng hồ sơ có nguồn." />
         <InstantSearch initial={q.q ?? ''}>
           <div className="notice">Hỏi đáp bằng AI chưa được bật. Trang này chỉ tìm trong các hồ sơ đã kiểm chứng, không tự tạo câu trả lời.</div>
         </InstantSearch>

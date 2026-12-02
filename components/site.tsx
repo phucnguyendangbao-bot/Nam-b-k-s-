@@ -193,9 +193,10 @@ export function CategoryCards({ counts = {} }: { counts?: Record<string, number>
 }
 
 export function ContentCards({ items }: { items: Row[] }) {
+  const seen = new Set<string>();
   return (
     <MoreGrid>
-      {items.map(c => <StoryCard key={c.id} item={c} />)}
+      {items.map(c => <StoryCard key={c.id} item={c} seen={seen} />)}
     </MoreGrid>
   );
 }

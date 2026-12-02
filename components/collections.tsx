@@ -14,6 +14,7 @@ import { chapterAnchor, storyPosition, type StoryImage } from '@/lib/story';
 import { placeImage } from '@/lib/place-photos';
 import { contextPhoto, type ContextPhoto } from '@/lib/context-photos';
 import { LocatorMap } from './interactive/locator-map';
+import { TabIntoView } from './interactive/tab-into-view';
 import { DossierFestivals } from './festivals';
 import { Milestones, NarrativeText, SectionHead, VoiceShift, WordsRise } from './narrative';
 import { DossierProgress } from './interactive/narrative-motion';
@@ -50,7 +51,8 @@ export const collectionDescriptions: Record<string, { intro: string; note: strin
 };
 
 export function DossierCards({ items, preview = false }: { items: Row[]; preview?: boolean }) {
-  return <MoreGrid>{items.map(c => <StoryCard key={c.id} item={c} preview={preview} />)}</MoreGrid>;
+  const seen = new Set<string>();
+  return <MoreGrid>{items.map(c => <StoryCard key={c.id} item={c} preview={preview} seen={seen} />)}</MoreGrid>;
 }
 
 function Chip({ href, on, children }: { href: string; on: boolean; children: React.ReactNode }) {
@@ -104,12 +106,22 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
             <span className="ph" style={ph(heroItem.image_url)}><Image src={heroItem.image_url} alt="" width={960} height={720} priority quality={85} sizes="(max-width: 900px) 100vw, 44vw" /></span>
             <figcaption>Ảnh trong hồ sơ <a href={`/ho-so/${heroItem.slug}`}>{nfc(heroItem.title)}</a>: {heroItem.image_author}, {heroItem.image_license}</figcaption>
           </figure>
-        ) : <div className="coll-hero-motif" aria-hidden="true"><Motif kind={collection.motif} /></div>}
+        ) : allItems[0] ? (() => {
+          // Chuyên mục chưa có ảnh tư liệu: ảnh bối cảnh có nhãn, ghi công riêng (không phải ảnh của hồ sơ nào).
+          const cp = contextPhoto(String(allItems[0].id), allItems[0].category);
+          return (
+            <figure className="coll-hero-photo">
+              <span className="ph" style={ph(cp.url)}><Image src={cp.url} alt={cp.alt} width={960} height={720} priority quality={85} sizes="(max-width: 900px) 100vw, 44vw" style={cp.position ? { objectPosition: cp.position } : undefined} /><span className="nb-ctx-badge">Ảnh bối cảnh</span></span>
+              <figcaption>Ảnh bối cảnh, không chụp riêng cho chuyên mục: {cp.caption} {cp.author}, <a href={cp.source_url} target="_blank" rel="noreferrer">{cp.license_name}</a></figcaption>
+            </figure>
+          );
+        })() : <div className="coll-hero-motif" aria-hidden="true"><Motif kind={collection.motif} /></div>}
       </header>
       <nav className="nb-collection-tabs" aria-label="Các chuyên mục">
         <span className="nb-collection-tabs-label">Chuyên mục</span>
         {categories.map(c => <a key={c.slug} href={`/chuyen-muc/${c.slug}`} aria-current={slug === c.slug ? 'page' : undefined}>{nfc(c.name)}</a>)}
       </nav>
+      <TabIntoView selector=".nb-collection-tabs" />
 
       {isWords && words.length > 0 && <LexiconPlay words={words} />}
 

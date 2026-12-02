@@ -253,3 +253,34 @@ html body .section-sources .jr-cite.is-missing { border-style: dashed; backgroun
   .nb-dossier-visual { gap: var(--s-3); margin: var(--s-4) 0 var(--s-5); }
   .nb-dossier-visual figcaption { font-size: 12px; }
 }
+
+/* ---------- Sửa theo phản biện cuối (02/12/2026) ---------- */
+/* Bản đồ Leaflet không vẽ đè thanh đầu trang khi cuộn */
+.lm, .atlas-stage, .atlas-body { isolation: isolate; }
+.lm .leaflet-top, .lm .leaflet-bottom { z-index: 5; }
+/* Tóm tắt trên dòng thời gian là lời biên tập, không phải trích dẫn: chữ đứng */
+html body .nx-timeline blockquote { font-style: normal; }
+/* "Giải thích theo nguồn" khác "Có tư liệu": cùng sắc, chấm rỗng */
+.epistemic-label.kind-explanation { --ev: var(--c-ev-note); --ev-soft: var(--c-ev-note-soft); }
+.epistemic-label.kind-explanation::before { background: transparent; border: 1.5px solid currentColor; width: 8px; height: 8px; }
+/* Ô lĩnh vực có ảnh: nền chữ tối hơn để chữ trắng đọc được trên ảnh sáng */
+html body .bento-card.is-image::after { background: linear-gradient(0deg, rgba(20, 14, 10, .9) 0%, rgba(20, 14, 10, .74) 50%, rgba(20, 14, 10, .4) 82%, rgba(20, 14, 10, .2) 100%); }
+/* Chuyên mục chưa có ảnh đầu: nền giấy ấm thay sắc tím */
+html body .coll-hero-motif { background: var(--c-paper-sunken); box-shadow: inset 0 0 0 1px var(--c-line); color: var(--c-primary); }
+/* Hỏi đáp: dấu mở/đóng như các mục gập khác */
+.article-body details.admin-box > summary { position: relative; padding-right: 2rem; list-style: none; cursor: pointer; font-family: var(--f-display); font-weight: 600; }
+.article-body details.admin-box > summary::-webkit-details-marker { display: none; }
+.article-body details.admin-box > summary::after { content: ''; position: absolute; right: 6px; top: 50%; width: 8px; height: 8px; border-right: 2px solid var(--c-primary); border-bottom: 2px solid var(--c-primary); rotate: 45deg; translate: 0 -70%; transition: rotate var(--d-ui) var(--ease-out); }
+.article-body details.admin-box[open] > summary::after { rotate: 225deg; translate: 0 -20%; }
+/* Tour bản đồ còn nháp: thẻ nhỏ ngang tầm thẻ hành trình */
+.journey-featured .tp-cards { grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); max-width: 760px; }
+.journey-featured .tp-card strong { font-size: clamp(20px, 1.8vw, 24px); }
+.journey-featured .tp-card-sum { font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.journey-featured .tp-card-body { padding: 0 20px 22px; }
+/* Thẻ chữ (khi ảnh bối cảnh đã dùng cho thẻ trước): giấy ấm, chữ đầu mục lớn */
+.nb-story-type { display: grid; place-items: end start; aspect-ratio: 4 / 3; padding: 18px 20px; background: linear-gradient(160deg, var(--c-paper-sunken), var(--c-primary-tint)); box-shadow: inset 0 0 0 1px var(--c-line); text-decoration: none; }
+.nb-story-type span { font: 700 clamp(1.9rem, 1.4rem + 1.4vw, 2.6rem)/1.05 var(--f-display); color: var(--c-primary); letter-spacing: -0.01em; text-wrap: balance; }
+.jr-basis-open a { display: grid; gap: 2px; text-decoration: none; }
+.jr-basis-open a strong { font-weight: 600; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--c-primary) 35%, transparent); text-underline-offset: 2px; }
+.jr-basis-open a span { font-size: 12.5px; line-height: 1.5; color: var(--c-ink-soft); }
+.coll-hero-photo .ph { position: relative; }

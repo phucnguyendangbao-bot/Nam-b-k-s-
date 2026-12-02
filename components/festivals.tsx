@@ -25,13 +25,13 @@ function When({ o, today }: { o: FestivalView; today: string }) {
 }
 
 /** Thẻ một kỳ lễ: ảnh, tên, nơi, ngày, nhãn nguồn, một câu vì sao, số nguồn và hành động. */
-export function FestivalCard({ o, today = todayInVietnam(), headingLevel = 3 }: { o: FestivalView; today?: string; headingLevel?: 2 | 3 }) {
+export function FestivalCard({ o, today = todayInVietnam(), headingLevel = 3, eager = false }: { o: FestivalView; today?: string; headingLevel?: 2 | 3; eager?: boolean }) {
   const H = headingLevel === 2 ? 'h2' : 'h3';
   return (
     <article className={`fx-card is-${o.time} st-${o.date_status}`} id={anchor(o)} aria-labelledby={`${anchor(o)}-t`}>
       {o.image && (
         <div className="fx-photo ph" style={ph(o.image.src)}>
-          <Image src={o.image.src} alt="" fill sizes="(max-width: 640px) 100vw, 240px" quality={75} />
+          <Image src={o.image.src} alt="" fill sizes="(max-width: 640px) 100vw, 240px" quality={75} priority={eager} />
         </div>
       )}
       <div className="fx-body">
@@ -97,7 +97,7 @@ export async function FestivalCalendarPage({ params }: { params: Record<string, 
       {coming.length > 0 && (
         <section className="fx-group" aria-labelledby="fx-coming">
           <h2 id="fx-coming">Sắp và đang diễn ra</h2>
-          <div className="fx-list">{coming.map(o => <FestivalCard key={o.id} o={o} today={today} />)}</div>
+          <div className="fx-list">{coming.map((o, i) => <FestivalCard key={o.id} o={o} today={today} eager={i === 0} />)}</div>
         </section>
       )}
       {past.length > 0 && (

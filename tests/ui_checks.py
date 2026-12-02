@@ -187,6 +187,18 @@ async def check_hub_no_dup_images(browser):
     assert not dups, 'ảnh lặp trên trang Hành trình: ' + ', '.join(dups)
 
 
+async def check_collection_no_dup_images(browser):
+    bad = []
+    for path in ['/chuyen-muc/tieng-que-minh', '/chuyen-muc/nep-xua', '/chuyen-muc/dat-nam-bo']:
+        ctx, page = await open_page(browser, path)
+        await scroll_through(page)
+        srcs = await page.evaluate("[...document.querySelectorAll('main .nb-story-card img')].map(i => i.currentSrc || i.src)")
+        await ctx.close()
+        keys = [image_key(s) for s in srcs if s]
+        bad += [f'{path}: {k}' for k in sorted({k for k in keys if keys.count(k) > 1})]
+    assert not bad, 'ảnh lặp trong lưới thẻ: ' + ', '.join(bad)
+
+
 async def check_reduced_motion_home(browser):
     ctx, page = await open_page(browser, '/', reduced=True)
     await scroll_through(page)

@@ -24,6 +24,9 @@ function pools() {
     fromStory(ch.image ?? storyImages.prologue),
     ...covers.filter(m => ch.ids.includes(String(m.content_id))).map(fromMedia),
   ])]));
+  // Chương Tiếng nói (lời ăn tiếng nói, ca dao) mượn thêm ảnh đời sống bến sông của chương Bến sông: đủ ảnh khác nhau cho các mục từ.
+  const words = chapters.find(c => c.slug === 'tieng-noi'), river = chapters.find(c => c.slug === 'ben-song');
+  if (words && river) byChapter.set(words.n, uniq([...(byChapter.get(words.n) ?? []), ...(byChapter.get(river.n) ?? []).filter(p => !/banh|mon-|am-thuc/i.test(p.url))]));
   byCollection = new Map(categories.map(cat => [cat.slug, uniq(covers.filter(m => (cat.types as readonly string[]).includes(String(m.category))).map(fromMedia))]));
   return { byChapter, byCollection };
 }
@@ -41,13 +44,15 @@ export function contextPhoto(id: string, category?: string | null): ContextPhoto
 }
 
 /** Ảnh bối cảnh đầu tiên chưa có trong `used` (trang chủ không lặp ảnh); hết thì trả undefined để dùng thẻ chữ. */
-export function freshContextPhoto(id: string, category: string | null | undefined, used: Set<string>): ContextPhoto | undefined {
+export function freshContextPhoto(id: string, category: string | null | undefined, used: Set<string>, prefer?: Set<string>): ContextPhoto | undefined {
   const { byChapter } = pools();
   const ch = chapters.find(c => c.ids.includes(id));
   // Chỉ lấy trong cùng chương: ảnh chuyên mục khác chương dễ lạc đề (đàn kìm cạnh rừng tràm).
   if (!ch) return undefined;
   const pool = byChapter.get(ch.n) ?? [];
   const first = contextPhoto(id, category);
-  const pick = [first, ...pool].find(p => !used.has(p.url) && pool.some(q => q.url === p.url));
+  const ok = (p: ContextPhoto) => !used.has(p.url) && pool.some(q => q.url === p.url);
+  const order = [first, ...pool];
+  const pick = order.find(p => ok(p) && !prefer?.has(p.url)) ?? order.find(ok);
   return pick && { ...pick, chapter: ch ? { n: ch.n, name: ch.name } : undefined };
 }

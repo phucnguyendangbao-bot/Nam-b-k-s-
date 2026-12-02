@@ -44,23 +44,31 @@ export function Motif({ kind = 'river' }: { kind?: string }) {
 }
 
 /** Thẻ hồ sơ dạng “nhãn hiện vật”: khung ảnh, chuyên mục, tiêu đề, mô tả, lớp thông tin và ghi công ảnh. */
-export function StoryCard({ item: c, preview = false, headingLevel = 3 }: { item: Row; preview?: boolean; headingLevel?: 2 | 3 }) {
+export function StoryCard({ item: c, preview = false, headingLevel = 3, seen }: { item: Row; preview?: boolean; headingLevel?: 2 | 3; seen?: Set<string> }) {
   const collection = collectionFor(c.category);
   const tone = categoryTone[collection.slug];
   const isWord = c.content_kind === 'dialect';
   const href = preview ? `/quan-tri/ban-thao/${c.id}` : `/ho-so/${c.slug}`;
   const H = headingLevel === 2 ? 'h2' : 'h3';
   // Hồ sơ chưa có ảnh đúng nội dung vẫn mở bằng ảnh thật: ảnh bối cảnh cùng chương, có nhãn và ghi công riêng.
-  const ctx = c.image_url ? null : contextPhoto(String(c.id), c.category);
-  const src = c.image_url ?? ctx!.url;
+  // Trong một lưới thẻ (`seen`), ảnh bối cảnh đã dùng cho thẻ trước thì thẻ sau thành thẻ chữ, không lặp ảnh.
+  const pick = c.image_url ? null : contextPhoto(String(c.id), c.category);
+  const ctx = pick && seen?.has(pick.url) ? null : pick;
+  const own = c.image_url && !seen?.has(c.image_url as string) ? c.image_url as string : null;
+  const src = own ?? (c.image_url ? null : ctx?.url ?? null);
+  if (src) seen?.add(src);
   const headword = isWord ? nfc(String(c.title)).split(/[:/]/)[0].trim() : '';
   return (
-    <article className={`nb-story-card tone-${tone}${ctx ? ' has-context' : ''}`}>
-      <a className="nb-story-media ph" href={href} tabIndex={-1} aria-hidden="true" style={ph(src)}>
-        <Image src={src} alt="" width={800} height={600} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 480px" loading="lazy" style={ctx?.position ? { objectPosition: ctx.position } : undefined} />
-        {ctx && <span className="nb-ctx-badge">Ảnh bối cảnh</span>}
-        {isWord && <span className="nb-story-word on-photo">{headword}</span>}
-      </a>
+    <article className={`nb-story-card tone-${tone}${ctx ? ' has-context' : ''}${src ? '' : ' is-typographic'}`} data-typographic={src ? undefined : ''}>
+      {src ? (
+        <a className="nb-story-media ph" href={href} tabIndex={-1} aria-hidden="true" style={ph(src)}>
+          <Image src={src} alt="" width={800} height={600} sizes="(max-width: 640px) 100vw, (max-width: 1100px) 50vw, 480px" loading="lazy" style={ctx?.position ? { objectPosition: ctx.position } : undefined} />
+          {ctx && <span className="nb-ctx-badge">Ảnh bối cảnh</span>}
+          {isWord && <span className="nb-story-word on-photo">{headword}</span>}
+        </a>
+      ) : (
+        <a className="nb-story-media nb-story-type" href={href} tabIndex={-1} aria-hidden="true"><span>{isWord ? headword : nfc(String(c.title)).split(/[:–—]/)[0].trim()}</span></a>
+      )}
       <div className="nb-story-body">
         <p className="nb-story-kicker">{c.topic && topics[c.topic] ? topics[c.topic] : collection.name}</p>
         <H className={isWord ? 'is-word' : undefined}><a href={href}>{isWord ? <>Mục từ “{nfc(c.title)}”</> : nfc(c.title)}</a></H>
@@ -69,9 +77,9 @@ export function StoryCard({ item: c, preview = false, headingLevel = 3 }: { item
         {!isWord && <EvidenceMix sectionsJson={c.sections_json} compact />}
         {preview && <span className={`status status-${c.cms_status ?? 'draft'}`}>{c.cms_status ?? 'Bản nháp'}</span>}
       </div>
-      {c.image_url
+      {own
         ? <small className="nb-story-credit">Ảnh: {c.image_author}, {c.image_source_url ? <a href={c.image_source_url} target="_blank" rel="noreferrer">{c.image_license}</a> : c.image_license}</small>
-        : <small className="nb-story-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {ctx!.author}, <a href={ctx!.source_url} target="_blank" rel="noreferrer">{ctx!.license_name}</a></small>}
+        : ctx ? <small className="nb-story-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {ctx.author}, <a href={ctx.source_url} target="_blank" rel="noreferrer">{ctx.license_name}</a></small> : null}
     </article>
   );
 }

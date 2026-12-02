@@ -30,7 +30,7 @@ export function NarrativeText({ text, dropCap = false }: { text: string; dropCap
   return (
     <Foldable>
       {paragraphs(text).map((para, i) => (
-        <p key={i} className={`preserve ${dropCap && i === 0 ? 'nx-dropcap' : ''}`}>
+        <p key={i} className={`preserve ${dropCap && i === 0 && (para.trim().split(/\s+/)[0]?.replace(/[^\p{L}]/gu, '').length ?? 0) > 2 ? 'nx-dropcap' : ''}`}>
           {markText(para).map((m, j) => m.type ? <mark key={j} className={`nx-mark is-${m.type}`}>{m.text}</mark> : m.text)}
         </p>
       ))}

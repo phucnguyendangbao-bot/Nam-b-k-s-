@@ -362,12 +362,7 @@ blockquote, .nx-panel blockquote { font-family: var(--f-read); font-style: itali
   :is(.nb-story-card, .ch-entry, .bento-card):hover img { scale: 1.03 !important; }
 }
 .nb-story-card:active, .tour-card:active, .related-tour:active { transform: none; }
-/* Ảnh chương lắng nhẹ khi tới thay vì dựng dậy */
-@supports (animation-timeline: view()) {
-  @media (prefers-reduced-motion: no-preference) and (min-width: 901px) {
-    .ch-media-frame { animation: nx-soft-in linear both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
-  }
-}
+/* (02/12/2026) Bỏ hiệu ứng ảnh chương theo cuộn: trang chủ không dùng hiệu ứng gắn với cuộn. */
 @keyframes nx-soft-in { from { opacity: .4; scale: .98; } to { opacity: 1; scale: 1; } }
 /* Newsreader chỉ có 400 và 600: không cho trình duyệt tự làm đậm giả (nét bị phù), chữ 700–800 dùng mặt 600 gần nhất. */
 html { font-synthesis-weight: none; }
