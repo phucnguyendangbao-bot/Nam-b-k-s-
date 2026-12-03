@@ -27,13 +27,18 @@ export type SceneProps = {
 
 const ease = Easing.bezier(0.22, 1, 0.36, 1);
 
+/** Mặt nạ hiện chữ: mép mềm rộng 18% đi từ trái (khung 6) sang phải (khung 30). */
+const reveal = (frame: number) => {
+  const p = interpolate(frame, [6, 30], [0, 118], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: Easing.bezier(0.45, 0, 0.25, 1) });
+  return `linear-gradient(100deg, #000 ${p - 18}%, transparent ${p}%)`;
+};
+
 /** Một cảnh: ảnh thật, máy trôi chậm suốt cảnh; nhãn chương rồi lời dẫn hiện từng chữ. */
 export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit, move, mode = "cover", len }) => {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
   const portrait = height > width;
   const sceneLen = len;
-  const words = line.split(" ");
   const u = Math.min(width, height) / 1080; // đơn vị theo cạnh ngắn
 
   return (
@@ -127,12 +132,8 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
             display: "flex",
             alignItems: "center",
             gap: 18 * u,
+            // Chữ đứng yên, chỉ hiện dần: chữ trượt từng chút qua các hàng điểm ảnh trông như bị rung (03/12/2026).
             opacity: interpolate(frame, [2, 16], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp", easing: ease }),
-            translate: interpolate(frame, [2, 20], ["0px 14px", "0px 0px"], {
-              extrapolateLeft: "clamp",
-              extrapolateRight: "clamp",
-              easing: ease,
-            }),
           }}
         >
           <span
@@ -145,6 +146,7 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
           />
           {label}
         </div>
+        {/* Lời dẫn đứng yên một chỗ; một dải mờ quét từ trái sang làm chữ hiện ra. Không dịch, không làm nhòe từng chữ. */}
         <div
           style={{
             fontFamily: "Playfair Display",
@@ -153,33 +155,11 @@ export const Scene: React.FC<SceneProps> = ({ img, position, label, line, credit
             lineHeight: 1.12,
             marginTop: 14 * u,
             textShadow: "0 4px 40px rgba(0,0,0,.45)",
+            maskImage: reveal(frame),
+            WebkitMaskImage: reveal(frame),
           }}
         >
-          {words.map((w, i) => (
-            <span
-              key={i}
-              style={{
-                display: "inline-block",
-                marginRight: "0.24em",
-                opacity: interpolate(frame, [6 + i * 2.5, 18 + i * 2.5], [0, 1], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: ease,
-                }),
-                translate: interpolate(frame, [6 + i * 2.5, 22 + i * 2.5], ["0px 26px", "0px 0px"], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                  easing: ease,
-                }),
-                filter: `blur(${interpolate(frame, [6 + i * 2.5, 18 + i * 2.5], [8, 0], {
-                  extrapolateLeft: "clamp",
-                  extrapolateRight: "clamp",
-                })}px)`,
-              }}
-            >
-              {w}
-            </span>
-          ))}
+          {line}
         </div>
       </div>
       <div

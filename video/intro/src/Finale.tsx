@@ -82,7 +82,6 @@ export const Finale: React.FC<{ len: number; credit: string }> = ({ len, credit 
                 key={t}
                 style={{
                   opacity: interpolate(f, [66 + i * 7, 86 + i * 7], [0, 1], { ...c, easing: ease }),
-                  translate: interpolate(f, [66 + i * 7, 90 + i * 7], ["0px 12px", "0px 0px"], { ...c, easing: ease }),
                 }}
               >
                 {t}
