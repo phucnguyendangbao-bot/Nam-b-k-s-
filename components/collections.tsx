@@ -13,7 +13,7 @@ import { siteUrl } from '@/lib/site-url';
 import { chapterAnchor, storyPosition, type StoryImage } from '@/lib/story';
 import { placeImage } from '@/lib/place-photos';
 import { contextLabel, contextPhoto, contextPhotoSet, type ContextPhoto } from '@/lib/context-photos';
-import { sectionPhotos, type DossierPhoto } from '@/lib/dossier-photos';
+import { sectionPhotos, textOnly, type DossierPhoto } from '@/lib/dossier-photos';
 import { LocatorMap } from './interactive/locator-map';
 import { TabIntoView } from './interactive/tab-into-view';
 import { DossierFestivals } from './festivals';
@@ -30,7 +30,7 @@ export const collectionDescriptions: Record<string, { intro: string; note: strin
     note: 'Giả thuyết về tên đất được ghi riêng với sự kiện lịch sử. Địa chỉ theo tư liệu không xác nhận ranh giới hành chính hay tuyến tham quan hiện tại.',
   },
   'nep-xua': {
-    intro: 'Cưới hỏi, đám giỗ và nếp nhà, kể qua những gia đình và người nghiên cứu đã được ghi lại. Ý nghĩa là gì, ở đâu làm vậy, điều nào chỉ là quan niệm dân gian?',
+    intro: 'Cưới hỏi, đám giỗ, tang lễ, nếp nhà và nếp sống của người Hoa, người Chăm, kể qua những gia đình và người nghiên cứu đã được ghi lại. Ý nghĩa là gì, ở đâu làm vậy, điều nào chỉ là quan niệm dân gian?',
     note: 'Không có một trình tự nghi lễ đúng cho mọi gia đình. Hồ sơ còn thiếu tư liệu về địa bàn, thời kỳ hoặc quyền sử dụng tiếp tục được giữ ở bản nháp.',
   },
   'tieng-que-minh': {
@@ -38,11 +38,11 @@ export const collectionDescriptions: Record<string, { intro: string; note: strin
     note: 'Các từ không mặc định chỉ có ở Nam Bộ. Câu ví dụ do ban biên soạn đặt và được ghi rõ như vậy, không phải ca dao hay lời kể sưu tầm.',
   },
   'loi-nguoi-xua': {
-    intro: 'Đọc tục ngữ từ một bản in cũ, đối chiếu nguyên văn và lời giải của người sưu tập. Bắt đầu với hai câu trong sách Huỳnh Tịnh Của năm 1897.',
-    note: 'Mỗi câu ghi rõ loại hình và trang sách. Có mặt trong sách in ở Sài Gòn không chứng minh câu chỉ thuộc Nam Bộ; phần ca dao và chuyện kể chưa đủ chứng cứ vẫn ở bản nháp.',
+    intro: 'Ca dao, tục ngữ và chuyện kể: hai câu trong sách Huỳnh Tịnh Của năm 1897, lời ca của người mở đất, truyện dóc bác Ba Phi, những bản kể về bà Đen, ông Đạo Dừa và Gò Tháp.',
+    note: 'Mỗi câu ghi rõ loại hình và nơi ghi. Truyền thuyết được gắn nhãn truyền thuyết, tách khỏi tư liệu lịch sử; có mặt trong sách in ở Sài Gòn không chứng minh câu chỉ thuộc Nam Bộ.',
   },
   'le-hoi': {
-    intro: 'Đón năm mới, gặp nhau bên bờ sông, ngước nhìn mùa trăng. Đọc Chôl Chnăm Thmây, Oóc Om Bóc và đua ghe Ngo qua những tư liệu có thể lần theo.',
+    intro: 'Đón năm mới, gặp nhau bên bờ sông, ngước nhìn mùa trăng. Đọc Chôl Chnăm Thmây, Oóc Om Bóc, dâng y Kathina, lễ Nghinh Ông, miếu Ông Tà, miếu Thiên Hậu và Lăng Ông qua những tư liệu có thể lần theo.',
     note: 'Lịch truyền thống và một mùa lễ được ghi nhận không thay cho thông báo tổ chức năm nay. Niềm tin tâm linh được trình bày là niềm tin của cộng đồng, không phải kết luận khoa học.',
   },
   'dau-xua': {
@@ -107,13 +107,14 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
             <span className="ph" style={ph(heroItem.image_url)}><Image src={heroItem.image_url} alt="" width={960} height={720} priority quality={85} sizes="(max-width: 900px) 100vw, 44vw" /></span>
             <figcaption>Ảnh trong hồ sơ <a href={`/ho-so/${heroItem.slug}`}>{nfc(heroItem.title)}</a>: {heroItem.image_author}, {heroItem.image_license}</figcaption>
           </figure>
-        ) : allItems[0] ? (() => {
+        ) : allItems.some(i => !textOnly(String(i.id))) ? (() => {
           // Chuyên mục chưa có ảnh tư liệu: ảnh bối cảnh có nhãn, ghi công riêng (không phải ảnh của hồ sơ nào).
-          const cp = contextPhoto(String(allItems[0].id), allItems[0].category);
+          const first = allItems.find(i => !textOnly(String(i.id)))!;
+          const cp = contextPhoto(String(first.id), first.category);
           return (
             <figure className="coll-hero-photo">
               <span className="ph" style={ph(cp.url)}><Image src={cp.url} alt={cp.alt} width={960} height={720} priority quality={85} sizes="(max-width: 900px) 100vw, 44vw" style={cp.position ? { objectPosition: cp.position } : undefined} /><span className="nb-ctx-badge" data-kind={cp.kind}>{contextLabel(cp)}</span></span>
-              <figcaption>{cp.kind ? <>Ảnh trong hồ sơ <a href={`/ho-so/${allItems[0].slug}`}>{nfc(allItems[0].title)}</a>: </> : 'Ảnh bối cảnh, không chụp riêng cho chuyên mục: '}{cp.caption} {cp.author}, <a href={cp.source_url} target="_blank" rel="noreferrer">{cp.license_name}</a></figcaption>
+              <figcaption>{cp.kind ? <>Ảnh trong hồ sơ <a href={`/ho-so/${first.slug}`}>{nfc(first.title)}</a>: </> : 'Ảnh bối cảnh, không chụp riêng cho chuyên mục: '}{cp.caption} {cp.author}, <a href={cp.source_url} target="_blank" rel="noreferrer">{cp.license_name}</a></figcaption>
             </figure>
           );
         })() : <div className="coll-hero-motif" aria-hidden="true"><Motif kind={collection.motif} /></div>}
@@ -165,7 +166,7 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
       {featured && (
         <article className={`coll-feature tone-${tone}`}>
           <a className={`coll-feature-media ${featured.image_url ? 'ph' : ''}`} href={`/ho-so/${featured.slug}`} tabIndex={-1} aria-hidden="true" style={ph(featured.image_url)}>
-            {featured.image_url ? <Image src={featured.image_url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /> : (() => { const fp = contextPhoto(String(featured.id), featured.category); return <><Image src={fp.url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /><span className="nb-ctx-badge" data-kind={fp.kind}>{contextLabel(fp)}</span></>; })()}
+            {featured.image_url || textOnly(String(featured.id)) ? featured.image_url && <Image src={featured.image_url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /> : (() => { const fp = contextPhoto(String(featured.id), featured.category); return <><Image src={fp.url} alt="" width={1200} height={800} sizes="(max-width: 900px) 100vw, 55vw" /><span className="nb-ctx-badge" data-kind={fp.kind}>{contextLabel(fp)}</span></>; })()}
           </a>
           <div className="coll-feature-body">
             <p className="coll-sub">Nên đọc trước</p>
@@ -405,10 +406,11 @@ export function DossierView({ article: c, citations, media, dialect, related, to
   // Thân bài dài mà ít ảnh tư liệu: xen thêm ảnh bối cảnh (có nhãn), khoảng hai mục một ảnh, tối đa 4, không lặp ảnh trên trang.
   // Ảnh chọn riêng cho từng mục (đúng nội dung). Hồ sơ đã có ảnh chọn riêng thì không chèn thêm ảnh bối cảnh chung của chương.
   const secPhotos = preview ? new Map<number, DossierPhoto>() : sectionPhotos(String(c.id), sections.map(x => x.heading));
-  const opener = visual ? contextPhoto(String(c.id), c.category) : null;
+  const bare = textOnly(String(c.id));
+  const opener = visual && !bare ? contextPhoto(String(c.id), c.category) : null;
   const curated = secPhotos.size > 0 || Boolean(opener?.kind);
   const onPage = new Set<string>([...images.map(m => String(m.url)), ...(opener ? [opener.url] : []), ...[...secPhotos.values()].map(p => p.url)]);
-  const extra = preview || curated || sections.length < 3 ? [] : contextPhotoSet(String(c.id), c.category, Math.min(4, Math.ceil(sections.length / 2)) - gallery.length, onPage);
+  const extra = preview || curated || bare || sections.length < 3 ? [] : contextPhotoSet(String(c.id), c.category, Math.min(4, Math.ceil(sections.length / 2)) - gallery.length, onPage);
   const slots = sections.length > 1 ? interleave(sections.length, gallery.length + extra.length) : new Map<number, number[]>();
   const inline = slots.size > 0;
   const firstSlot = inline ? Math.min(...slots.keys()) : -1;

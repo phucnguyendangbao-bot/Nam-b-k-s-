@@ -4,6 +4,7 @@ import { categories } from '@/lib/catalog';
 import type { Row } from '@/lib/static-data';
 import { nfc, topics } from '@/lib/editorial-model';
 import { contextLabel, contextLead, contextPhoto } from '@/lib/context-photos';
+import { textOnly } from '@/lib/dossier-photos';
 
 /** Màu nhận diện cho từng chuyên mục: sông, hoàng hôn, bông súng. */
 export const categoryTone: Record<string, 'river' | 'dusk' | 'lily'> = {
@@ -52,7 +53,7 @@ export function StoryCard({ item: c, preview = false, headingLevel = 3, seen }: 
   const H = headingLevel === 2 ? 'h2' : 'h3';
   // Hồ sơ chưa có ảnh đúng nội dung vẫn mở bằng ảnh thật: ảnh bối cảnh cùng chương, có nhãn và ghi công riêng.
   // Trong một lưới thẻ (`seen`), ảnh bối cảnh đã dùng cho thẻ trước thì thẻ sau thành thẻ chữ, không lặp ảnh.
-  const pick = c.image_url ? null : contextPhoto(String(c.id), c.category);
+  const pick = c.image_url || textOnly(String(c.id)) ? null : contextPhoto(String(c.id), c.category);
   const ctx = pick && seen?.has(pick.url) ? null : pick;
   const own = c.image_url && !seen?.has(c.image_url as string) ? c.image_url as string : null;
   const src = own ?? (c.image_url ? null : ctx?.url ?? null);

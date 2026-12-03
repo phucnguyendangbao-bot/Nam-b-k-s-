@@ -1,7 +1,7 @@
 import { coverImagesSync } from './static-data';
 import { categories } from './catalog';
 import { chapters, storyImages, type StoryImage } from './story';
-import { dossierCover, dossierPhotos, photoLabel, type DossierPhoto } from './dossier-photos';
+import { dossierCover, dossierPhotos, photoLabel, textOnly, type DossierPhoto } from './dossier-photos';
 
 /**
  * Ảnh bối cảnh cho hồ sơ chưa có ảnh đúng nội dung được cấp quyền.
@@ -65,6 +65,7 @@ export function freshContextPhoto(id: string, category: string | null | undefine
   const ch = chapters.find(c => c.ids.includes(id));
   // Ảnh chọn riêng cho hồ sơ đi trước, nếu chưa dùng trên trang.
   const own = dossierCover(id);
+  if (textOnly(id)) return undefined;
   if (own && !used.has(own.url)) return { ...fromDossier(own), chapter: ch ? { n: ch.n, name: ch.name } : undefined };
   // Chỉ lấy trong cùng chương: ảnh chuyên mục khác chương dễ lạc đề (đàn kìm cạnh rừng tràm).
   if (!ch) return undefined;

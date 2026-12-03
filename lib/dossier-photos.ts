@@ -77,6 +77,14 @@ export const dossierPhotos: Record<string, { cover?: Key; sections?: { after: st
   'KN-SAMPLE-CHAU-GIANG': { sections: [{ after: 'Hai ấp bên sông', photo: 'chau_giang_do' }] },
 };
 
+/**
+ * Hồ sơ mới đợt 03/12/2026 chưa có ảnh đúng nội dung: để thẻ chữ, không mượn ảnh bối cảnh của chương
+ * (ảnh thánh đường Chăm cạnh bài Lăng Ông còn tệ hơn không có ảnh). Gỡ id khỏi đây khi đã gắn ảnh.
+ */
+const textOnlyIds = new Set(['NBS-D3-ONG-TA', 'NBS-D3-CA-ONG', 'NBS-D3-LANG-ONG', 'NBS-D3-TANG-LE', 'NBS-D3-ONG-DAO-DUA', 'NBS-D3-BAC-BA-PHI', 'NBS-D3-GO-THAP', 'NBS-D3-NUI-BA-DEN', 'NBS-D3-KATHINA', 'NBS-D3-RAMADAN-CHAM', 'NBS-D3-THIEN-HAU', 'NBS-D3-MINH-HUONG']);
+/** Hồ sơ không có ảnh tư liệu và không được mượn ảnh bối cảnh. */
+export const textOnly = (id: string) => textOnlyIds.has(id) && !dossierPhotos[id]?.cover;
+
 export const dossierCover = (id: string): DossierPhoto | undefined => { const k = dossierPhotos[id]?.cover; return k ? P[k] : undefined; };
 
 /** Ảnh xen sau từng mục: chỉ số mục → ảnh. Tiêu đề không khớp thì bỏ qua (kiểm tra trong tests). */
