@@ -3,6 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 
 /** Chiều cao khi thu gọn, tính theo cỡ chữ đọc (khớp với .nx-text.is-folded trong narrative.css). */
 const FOLD_EM = 10;
+/** Chỉ gập mục thật dài: cao hơn 3,2 lần mức gập. Trung vị một mục là 139 chữ, gập hết thì người đọc phải bấm liên tục (03/12/2026). */
+const FOLD_FROM = 3.2;
 
 /**
  * Lời văn một mục, thu còn vài dòng đầu nếu dài; nút "Đọc tiếp" mở có chuyển động chiều cao.
@@ -20,7 +22,7 @@ export function Foldable({ children }: { children: React.ReactNode }) {
     if (!el) return;
     const raf = requestAnimationFrame(() => {
       const limit = parseFloat(getComputedStyle(el).fontSize) * FOLD_EM;
-      if (el.scrollHeight >= limit * 1.3) setCan(true);
+      if (el.scrollHeight >= limit * FOLD_FROM) setCan(true);
     });
     const onUnfold = () => toggle(true);
     el.addEventListener('nx-unfold', onUnfold);

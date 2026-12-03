@@ -12,7 +12,7 @@
     /* 1. Thẻ và khối: vào thì hiện, ra khỏi đỉnh màn hình thì lùi nhẹ */
     main:not(.home) :is(.nb-story-card, .fx-card, .journey-card, .tp-card, .kn-domain, .related-tour, .thread, .coll-feature,
         .next-steps li, .kn-timeline > li, .bento-cell, .article-references, .story-next,
-        .lexicon-panel, .kn-research, .dossier-lead .dossier-scope) {
+        .lexicon-panel, .kn-research, .dossier-lead .dossier-scope-card) {
       animation: sc-card linear both;
       animation-timeline: view();
       animation-range: entry 0% exit 100%;
@@ -52,7 +52,7 @@
     @media (prefers-reduced-motion: no-preference) {
       main:not(.home) :is(.nb-story-card, .fx-card, .journey-card, .tp-card, .kn-domain, .related-tour, .thread, .coll-feature,
           .next-steps li, .kn-timeline > li, .bento-cell, .article-references, .story-next,
-          .lexicon-panel, .kn-research, .dossier-lead .dossier-scope) {
+          .lexicon-panel, .kn-research, .dossier-lead .dossier-scope-card) {
         animation-name: sc-card-m; animation-range: entry 0% entry 90%;
       }
       main:not(.home) :is(.nb-story-media, .fx-card, .coll-feature-media, .nx-figure .photo-frame, .bento-media) img { animation: none; }

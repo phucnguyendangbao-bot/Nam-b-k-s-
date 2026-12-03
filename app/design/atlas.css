@@ -304,3 +304,23 @@ html body .coll-hero-motif { background: var(--c-paper-sunken); box-shadow: inse
 .nb-story-card.has-context:has(.nb-ctx-badge[data-kind]) .nb-story-media img { filter: none; }
 .nx-section-photo .ph { display: grid; place-items: center; }
 .nx-section-photo .ph img { width: auto; max-width: 100%; height: auto; max-height: 72vh; object-fit: contain; filter: none; }
+
+/* ---------- Trang hồ sơ gọn (03/12/2026): thẻ phạm vi, nguồn một dòng ---------- */
+.dossier-scope-card { display: grid; gap: var(--s-3); padding: var(--s-4) var(--s-5); border-radius: var(--r-sm); background: var(--c-surface); }
+html body .dossier-scope-card .dossier-scope { display: block; padding: 0; background: none; border-radius: 0; }
+.dossier-scope > summary { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px var(--s-3); cursor: pointer; list-style: none; font-size: var(--t-sm); line-height: 1.55; color: var(--c-ink-soft); }
+.dossier-scope > summary::-webkit-details-marker { display: none; }
+.dossier-scope > summary strong { grid-column: 1 / -1; color: var(--c-ink); }
+.dossier-scope .scope-lede { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.dossier-scope .scope-more { align-self: end; font: 600 13px/1.5 var(--f-ui); color: var(--c-primary); white-space: nowrap; }
+.dossier-scope > summary:hover .scope-more { text-decoration: underline; }
+.dossier-scope[open] .scope-lede { display: none; }
+.dossier-scope .scope-more { grid-column: 2; }
+.dossier-scope:not([open]) .m-open, .dossier-scope[open] .m-closed { display: none; }
+.dossier-scope > p { margin: var(--s-2) 0 0; font-size: var(--t-sm); line-height: 1.6; color: var(--c-ink-soft); }
+.dossier-scope-card .dossier-mix { padding-top: var(--s-3); border-top: 1px solid var(--c-line); }
+html body .section-sources { display: block; margin-top: var(--s-4); font: 400 13px/1.7 var(--f-ui); color: var(--c-ink-muted); }
+html body .section-sources > span:first-child { font: 600 13px/1.7 var(--f-ui); color: var(--c-ink-muted); }
+html body .section-sources a { padding: 0; border-radius: 0; background: none; font-weight: 500; color: var(--c-ink-soft); text-decoration: underline; text-decoration-color: var(--c-ink-muted); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+html body .section-sources a:hover { background: none; color: var(--c-primary); text-decoration-color: currentColor; }
+html body .section-sources .is-missing { font-style: italic; }

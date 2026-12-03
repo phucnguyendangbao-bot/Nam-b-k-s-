@@ -191,7 +191,19 @@ export async function CollectionPage({ slug, params, user }: { slug: string; par
   );
 }
 
+/** Câu đầu của một đoạn (tới dấu chấm đầu tiên có khoảng trắng sau), để làm dòng tóm tắt. */
+function firstSentence(text: string) {
+  const m = text.match(/^.+?[.!?…](?=\s|$)/);
+  return m ? m[0] : text;
+}
+
+/** Ghi công sau chú thích: bỏ tên tác giả khi chú thích đã nêu tên. */
+function credit(img: { caption: string; author: string }) {
+  return img.caption.includes(img.author) ? '' : `${img.author}, `;
+}
+
 /** Tên nguồn rút gọn cho chip (tên đầy đủ trong title và ở mục Nguồn tham khảo). */
+
 function shortSource(name: string, max = 56) {
   if (name.length <= max) return name;
   const cut = name.slice(0, max);
@@ -213,7 +225,7 @@ function SectionFigure({ img }: { img: DossierPhoto }) {
         <span className="nb-ctx-badge" data-kind={img.kind}>{contextLabel(img)}</span>
       </div>
       {/* Chú thích đã nói ảnh là gì, chụp ở đâu; nhãn trên ảnh nói loại ảnh. Ghi công chỉ còn tác giả và giấy phép. */}
-      <figcaption>{img.caption} <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span></figcaption>
+      <figcaption>{img.caption} <span className="dv-credit">{credit(img)}<a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span></figcaption>
     </figure>
   );
 }
@@ -226,7 +238,7 @@ function ContextFigure({ img }: { img: ContextPhoto }) {
         <Image src={img.url} alt={img.alt} width={1600} height={1067} quality={75} sizes="(max-width: 900px) 100vw, 760px" style={img.position ? { objectPosition: img.position } : undefined} />
         <span className="nb-ctx-badge">Ảnh bối cảnh</span>
       </div>
-      <figcaption>{img.caption} <span className="dv-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span></figcaption>
+      <figcaption>{img.caption} <span className="dv-credit">Ảnh bối cảnh, không chụp riêng cho hồ sơ: {credit(img)}<a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span></figcaption>
     </figure>
   );
 }
@@ -254,13 +266,13 @@ function DossierVisual({ title, area, loc, img, hasGallery }: { title: string; a
           <figcaption>
             <span className="dv-kind" data-kind={img.kind}>{contextLabel(img)}{img.kind === 'minh-hoa' && img.place ? ` · ${img.place}` : ''}</span>
             {img.caption}{' '}
-            <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
+            <span className="dv-credit">{credit(img)}<a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
           </figcaption>
         ) : (
           <figcaption>
             <span className="dv-kind">Ảnh bối cảnh{img.chapter ? ` · Chương ${img.chapter.n} ${img.chapter.name}` : ''}</span>
             Không chụp riêng cho hồ sơ này; hồ sơ chưa có ảnh đúng nội dung được cấp quyền. Ảnh: {img.caption}{' '}
-            <span className="dv-credit">{img.author}, <a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
+            <span className="dv-credit">{credit(img)}<a href={img.source_url} target="_blank" rel="noreferrer">{img.license_name}</a></span>
           </figcaption>
         )}
       </figure>
@@ -458,8 +470,16 @@ export function DossierView({ article: c, citations, media, dialect, related, to
       <div className="dossier-layout">
         <article className="dossier-main">
           <div className="dossier-lead">
-            {c.scope_note && <p className="dossier-scope"><strong>Phạm vi bài viết</strong>{c.scope_note}</p>}
-            {sections.length > 0 && <div className="dossier-mix"><span>Bài này gồm</span><EvidenceMix sectionsJson={c.sections_json} /></div>}
+            {/* Một thẻ thay ba khối: câu đầu của phạm vi hiện sẵn, bấm để đọc đủ; thành phần bài nằm cùng thẻ (03/12/2026). */}
+            {c.scope_note ? (
+              <div className="dossier-scope-card">
+                <details className="dossier-scope">
+                  <summary><strong>Phạm vi bài viết</strong><span className="scope-lede" aria-hidden="true">{firstSentence(String(c.scope_note))}</span><span className="scope-more"><span className="m-closed">Xem đủ</span><span className="m-open">Thu gọn</span></span></summary>
+                  <p>{c.scope_note}</p>
+                </details>
+                {sections.length > 0 && <div className="dossier-mix"><span>Bài này gồm</span><EvidenceMix sectionsJson={c.sections_json} /></div>}
+              </div>
+            ) : sections.length > 0 && <div className="dossier-mix"><span>Bài này gồm</span><EvidenceMix sectionsJson={c.sections_json} /></div>}
             <details className="toc-mobile">
               <summary>Trong bài này</summary>
               <nav aria-label="Mục lục bài"><ol>{toc.map(t => <li key={t.href}><a href={t.href}>{t.label}</a></li>)}</ol></nav>
@@ -490,8 +510,6 @@ export function DossierView({ article: c, citations, media, dialect, related, to
             </section>
           )}
 
-          {!preview && <KnowledgeContext article={c} />}
-
           {timeline.length > 0 && <Milestones items={timeline} />}
 
           {sections.length ? sections.map((s, i) => (
@@ -501,11 +519,12 @@ export function DossierView({ article: c, citations, media, dialect, related, to
                 <SectionHead index={i} total={sections.length} kind={s.kind} />
                 <h2>{s.heading}</h2>
                 <NarrativeText text={s.text} dropCap={i === 0} />
-                <p className="section-sources"><span>Dựa vào</span>
-                  {s.sourceIds.map(sid => { const e = citations.find(x => x.source_id === sid); return e
-                    ? <a key={sid} className="jr-cite" href={`#nguon-${e.id}`} title={String(e.source_name)}><span>{shortSource(String(e.source_name))}</span><small>{sid}</small></a>
-                    : <span key={sid} className="jr-cite is-missing" title="Mã nguồn này chưa có trong danh sách nguồn"><span>Nguồn chưa khớp</span><small>{sid}</small></span>; })}
-                </p>
+                {/* Một dòng chữ: số khớp danh sách Nguồn tham khảo, kèm tên ngắn; mã nguồn để trong title. */}
+                {s.sourceIds.length > 0 && <p className="section-sources"><span>Nguồn:</span>{' '}
+                  {[...new Set(s.sourceIds)].map((sid, k) => { const n = citations.findIndex(x => x.source_id === sid); const e = citations[n]; return <span key={sid}>{k > 0 && <span aria-hidden="true">{'\u00a0·'} </span>}{e
+                    ? <a href={`#nguon-${e.id}`} title={`${e.source_name} (${sid})`}>[{n + 1}] {shortSource(String(e.source_name))}</a>
+                    : <span className="is-missing" title={`Mã ${sid} chưa có trong danh sách nguồn`}>[?] Nguồn chưa khớp{preview ? ` (${sid})` : ''}</span>}</span>; })}
+                </p>}
               </section>
               {secPhotos.get(i) && (
                 <div className="nx-figure is-context" data-nx key={`sec-${i}`}>
@@ -539,6 +558,9 @@ export function DossierView({ article: c, citations, media, dialect, related, to
               </figure>
             )}
           </section>}
+
+          {/* Phần tra cứu, không phải lối vào bài: đặt sau mục cuối (03/12/2026). */}
+          {!preview && <KnowledgeContext article={c} />}
 
           <section className="article-references" id="nguon-tham-khao">
             <h2>Nguồn tham khảo</h2>

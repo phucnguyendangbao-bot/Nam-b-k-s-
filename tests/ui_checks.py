@@ -226,12 +226,61 @@ async def check_journey_citations_named(browser):
     await ctx.close()
     for path in ['/ho-so/man-e031', '/ho-so/rung-tram-tra-su-kenh-bao-ngan-va-sinh-canh-tinh-bien']:
         ctx, page = await open_page(browser, path)
-        chips = await page.evaluate("[...document.querySelectorAll('.section-sources a')].map(a => a.querySelector('span') ? a.querySelector('span').textContent.trim() : a.textContent.trim())")
+        chips = await page.evaluate("[...document.querySelectorAll('.section-sources a')].map(a => a.textContent.trim().replace(/^\\[\\d+\\]\\s*/, ''))")
         found += len(chips)
         bad += [f'{path}: {c}' for c in bare(chips)]
         await ctx.close()
     assert found, 'không thấy chip nguồn'
     assert not bad, f'{len(bad)} chip chỉ có mã: ' + ', '.join(bad[:6])
+
+
+DOSSIER = '/ho-so/gio-tien-thuong-va-gio-chinh-e008'
+
+
+async def check_dossier_lead_compact(browser):
+    """Từ ảnh mở đầu tới mục 01 có tối đa 2 khối; hồ sơ tri thức nằm sau mục cuối (03/12)."""
+    ctx, page = await open_page(browser, DOSSIER)
+    r = await page.evaluate("""() => {
+      const main = document.querySelector('.dossier-main'); const first = document.getElementById('muc-1');
+      const kids = [...main.children]; const stop = kids.findIndex(k => k.contains(first));
+      const shown = kids.slice(0, stop).filter(k => { const cs = getComputedStyle(k); return cs.display !== 'none' && k.getBoundingClientRect().height > 0; })
+        .flatMap(k => k.classList.contains('dossier-lead') ? [...k.children].filter(c => getComputedStyle(c).display !== 'none') : [k]);
+      const kn = document.getElementById('ho-so-tri-thuc'); const secs = document.querySelectorAll('.dossier-main section[id^="muc-"]');
+      const last = secs[secs.length - 1];
+      return { n: shown.length, names: shown.map(k => k.className), knAfter: !kn || !!(last.compareDocumentPosition(kn) & Node.DOCUMENT_POSITION_FOLLOWING) };
+    }""")
+    await ctx.close()
+    assert r['n'] <= 2, f"{r['n']} khối trước mục 01: {r['names']}"
+    assert r['knAfter'], 'hồ sơ tri thức còn nằm trước mục cuối'
+
+
+async def check_dossier_few_folds(browser):
+    """Mục vừa phải không bị gập: trang đám giỗ ở 1440 có tối đa 2 nút Đọc tiếp."""
+    ctx, page = await open_page(browser, DOSSIER)
+    await page.wait_for_timeout(600)
+    n = await page.locator('.nx-fold-btn').count()
+    await ctx.close()
+    assert n <= 2, f'{n} nút Đọc tiếp'
+
+
+async def check_section_sources_inline(browser):
+    """Nguồn từng mục là một dòng "[n] tên", số khớp thứ tự trong Nguồn tham khảo; không còn ô có viền."""
+    bad, found = [], 0
+    for path in [DOSSIER, '/ho-so/man-e031']:
+        ctx, page = await open_page(browser, path)
+        r = await page.evaluate("""() => { const ids = [...document.querySelectorAll('#nguon-tham-khao > ol > li')].map(li => li.id);
+          return { pills: document.querySelectorAll('.section-sources .jr-cite').length,
+            links: [...document.querySelectorAll('.section-sources a')].map(a => [a.textContent.trim(), ids.indexOf(a.getAttribute('href').slice(1)) + 1]) }; }""")
+        await ctx.close()
+        if r['pills']:
+            bad.append(f"{path}: {r['pills']} ô nguồn cũ")
+        for text, pos in r['links']:
+            found += 1
+            m = re.match(r'^\[(\d+)\] \S', text)
+            if not m or int(m.group(1)) != pos:
+                bad.append(f'{path}: "{text}" (vị trí {pos})')
+    assert found, 'không thấy nguồn mục'
+    assert not bad, '; '.join(bad[:6])
 
 
 CHECKS = {name[len('check_'):]: fn for name, fn in globals().items() if name.startswith('check_')}
